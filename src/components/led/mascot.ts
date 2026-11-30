@@ -217,3 +217,23 @@ export const SLEEP_Z = [
   [0, 1, 0, 0],
   [1, 1, 1, 1],
 ];
+
+/** How long Clawd takes to light up at launch (seconds). */
+export const BOOT_DURATION = 0.42;
+
+/**
+ * `Clawd.booting`: the LEDs lit `elapsed` seconds into booting, in a fixed scattered order, the eyes last.
+ */
+export function booting(levels: number[][], elapsed: number): number[][] {
+  const k = Math.min(Math.max(elapsed / BOOT_DURATION, 0), 1);
+  if (k >= 1) return levels;
+  const cells: { r: number; c: number }[] = [];
+  levels.forEach((row, r) => row.forEach((v, c) => v > 0 && cells.push({ r, c })));
+  const key = (c: { r: number; c: number }) => ((c.r * 7 + c.c) * 11) % 29;
+  const order = cells.sort((a, b) => key(a) - key(b));
+  const lit = Math.floor(order.length * k);
+  // Eyes open only at the end.
+  const out = levels.map((row) => row.map((v) => (v < 0 && k > 0.85 ? v : 0)));
+  order.slice(0, lit).forEach((c) => (out[c.r][c.c] = levels[c.r][c.c]));
+  return out;
+}

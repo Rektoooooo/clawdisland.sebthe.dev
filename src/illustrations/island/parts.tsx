@@ -1,5 +1,5 @@
-import { ArrowUpRight, Bell, Settings, TriangleAlert, Volume2 } from "lucide-react";
-import type { ReactNode } from "react";
+import { Archive, ArrowUpRight, Bell, Settings, TriangleAlert, Volume2 } from "lucide-react";
+import type { ReactNode, Ref } from "react";
 import { Clawd, Glyph, SleepZ } from "../../components/led";
 import { COMPACT_LEFT, IDLE_HALF, PILL, RIGHT_START, ROW, type Compact } from "./metrics";
 
@@ -81,8 +81,9 @@ function BellChip({ count }: { count: number }) {
 }
 
 /**
- * The compact island's contents. The origin is the shape's left edge; the camera sits `l` points in.
- * Left wing: Clawd, his glyph, a status at least as wide as "Compacting". Right wing: bell, count.
+ * The compact island's contents, as two wings that slide out of the camera (Island.tsx moves them). The
+ * origin is the shape's left edge; the camera sits `l` points in. Left wing: Clawd, his glyph, a status
+ * at least as wide as "Compacting". Right wing: bell, count.
  */
 export function CompactBody({
   l = COMPACT_LEFT,
@@ -90,46 +91,59 @@ export function CompactBody({
   text,
   bell,
   sessions,
-}: Partial<Compact> & Pick<Compact, "mood" | "text"> & { l?: number }) {
+  bootAt,
+  leftRef,
+  rightRef,
+}: Partial<Compact> &
+  Pick<Compact, "mood" | "text"> & {
+    l?: number;
+    bootAt?: number;
+    leftRef?: Ref<HTMLDivElement>;
+    rightRef?: Ref<HTMLDivElement>;
+  }) {
   const b = bell ?? 0;
   const n = sessions ?? 0;
   return (
     <>
-      <div className="absolute flex items-center" style={{ left: 14, top: 0, height: ROW.h }}>
-        <Clawd mood={mood} pixel={2.3} />
-      </div>
-      <div className="absolute flex items-center" style={{ left: 38, top: 0, height: ROW.h }}>
-        <Glyph mood={mood} pixel={2.2} />
-      </div>
-      <div
-        className="absolute flex items-center text-[11.5px] leading-none font-semibold whitespace-nowrap"
-        style={{ left: 55, top: 0, height: ROW.h, color: T.textPrimary }}
-      >
-        <span key={text} className="island-push">
-          {text}
-        </span>
-      </div>
-      <div className="absolute flex items-center gap-2" style={{ left: l + RIGHT_START, top: 0, height: ROW.h }}>
-        {b > 0 && <BellChip key="bell" count={b} />}
-        {n > 0 && (
-          <span className="text-[11.5px] leading-none whitespace-nowrap" style={{ color: T.textSecondary }}>
-            <b className="font-bold" style={{ color: T.textPrimary }}>
-              {n}
-            </b>{" "}
-            {n === 1 ? "session" : "sessions"}
+      <div ref={leftRef} className="absolute inset-0 will-change-transform">
+        <div className="absolute flex items-center" style={{ left: 14, top: 0, height: ROW.h }}>
+          <Clawd mood={mood} pixel={2.3} bootAt={bootAt} />
+        </div>
+        <div className="absolute flex items-center" style={{ left: 38, top: 0, height: ROW.h }}>
+          <Glyph mood={mood} pixel={2.2} />
+        </div>
+        <div
+          className="absolute flex items-center text-[11.5px] leading-none font-semibold whitespace-nowrap"
+          style={{ left: 55, top: 0, height: ROW.h, color: T.textPrimary }}
+        >
+          <span key={text} className="island-push">
+            {text}
           </span>
-        )}
+        </div>
+      </div>
+      <div ref={rightRef} className="absolute inset-0 will-change-transform">
+        <div className="absolute flex items-center gap-2" style={{ left: l + RIGHT_START, top: 0, height: ROW.h }}>
+          {b > 0 && <BellChip key="bell" count={b} />}
+          {n > 0 && (
+            <span className="text-[11.5px] leading-none whitespace-nowrap" style={{ color: T.textSecondary }}>
+              <b className="font-bold" style={{ color: T.textPrimary }}>
+                {n}
+              </b>{" "}
+              {n === 1 ? "session" : "sessions"}
+            </span>
+          )}
+        </div>
       </div>
     </>
   );
 }
 
 /** The sleeping capsule: Clawd gray at 12pt from the left, Zs after the camera. */
-export function IdleBody({ l = IDLE_HALF }: { l?: number }) {
+export function IdleBody({ l = IDLE_HALF, bootAt }: { l?: number; bootAt?: number }) {
   return (
     <>
       <div className="absolute flex items-center" style={{ left: 12, top: 0, height: ROW.h }}>
-        <Clawd mood="sleeping" pixel={2} />
+        <Clawd mood="sleeping" pixel={2} bootAt={bootAt} />
       </div>
       <div className="absolute flex items-center" style={{ left: l + PILL.w / 2 + 8 - 1, top: 0, height: ROW.h }}>
         <SleepZ pixel={1.8} />
@@ -200,18 +214,21 @@ function ActionButton({
   );
 }
 
+/** The session tag at the right of a popup's header: "api · fix auth bug" and the Claude chip. */
+function SessionTag() {
+  return (
+    <div className="flex items-center gap-1.5 text-[12px]" style={{ color: T.textSecondary }}>
+      api · fix auth bug
+      <ClaudeChip />
+    </div>
+  );
+}
+
 /** Permission Request: a diff and Deny / Always allow / Allow. */
 export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
   return (
     <div>
-      <Header
-        right={
-          <div className="flex items-center gap-1.5 text-[12px]" style={{ color: T.textSecondary }}>
-            api · fix auth bug
-            <ClaudeChip />
-          </div>
-        }
-      >
+      <Header right={<SessionTag />}>
         <Clawd mood="waiting" pixel={2.2} />
         <span className="text-[13px] leading-none font-semibold" style={{ color: T.textPrimary }}>
           Permission Request
@@ -273,30 +290,37 @@ const Code = ({ children }: { children: ReactNode }) => (
   <code className={`rounded-[3px] bg-white/[0.07] px-[3px] text-[12px] ${MONO}`}>{children}</code>
 );
 
+/** The usage row at the top of the session list and the completion card. */
+function UsageHeader() {
+  return (
+    <Header
+      right={
+        <div className="flex items-center gap-[10px]">
+          <span className={`flex gap-[7px] text-[11px] leading-none font-bold ${MONO}`}>
+            <span style={{ color: T.usageLabel }}>Fable</span>
+            <span style={{ color: T.usageOK }}>0%</span>
+            <span style={{ color: T.usageReset }}>2d16h</span>
+          </span>
+          <Volume2 size={13} strokeWidth={2} style={{ color: T.textSecondary }} />
+          <Settings size={13} strokeWidth={2} style={{ color: T.textSecondary }} />
+        </div>
+      }
+    >
+      <Starburst />
+      <span className={`flex items-center gap-[7px] text-[11px] leading-none font-bold ${MONO}`}>
+        <Usage label="5h" pct="44%" color={T.usageOK} reset="1h28m" />
+        <span className="h-3 w-px bg-white/15" />
+        <Usage label="7d" pct="90%" color={T.usageHigh} reset="2d16h" />
+      </span>
+    </Header>
+  );
+}
+
 /** The completion card: usage header, the session row, and the reply. */
 export function CompletionBody() {
   return (
     <div>
-      <Header
-        right={
-          <div className="flex items-center gap-[10px]">
-            <span className={`flex gap-[7px] text-[11px] leading-none font-bold ${MONO}`}>
-              <span style={{ color: T.usageLabel }}>Fable</span>
-              <span style={{ color: T.usageOK }}>0%</span>
-              <span style={{ color: T.usageReset }}>2d16h</span>
-            </span>
-            <Volume2 size={13} strokeWidth={2} style={{ color: T.textSecondary }} />
-            <Settings size={13} strokeWidth={2} style={{ color: T.textSecondary }} />
-          </div>
-        }
-      >
-        <Starburst />
-        <span className={`flex items-center gap-[7px] text-[11px] leading-none font-bold ${MONO}`}>
-          <Usage label="5h" pct="44%" color={T.usageOK} reset="1h28m" />
-          <span className="h-3 w-px bg-white/15" />
-          <Usage label="7d" pct="90%" color={T.usageHigh} reset="2d16h" />
-        </span>
-      </Header>
+      <UsageHeader />
       <div className="flex items-center gap-[14px] px-5 pt-1.5">
         <div className="flex items-center gap-[5px]" style={{ width: 34 }}>
           <Clawd mood="done" pixel={2.8} />
@@ -364,6 +388,248 @@ export function CompletionBody() {
           <p className="mt-1.5">All 8 tests pass.</p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* ---- question, plan, switcher ------------------------------------------------------------- */
+
+/** "Claude asks": the question and its options, one keyboard shortcut each. */
+export function QuestionBody({ hover = -1 }: { hover?: number }) {
+  const options = ["Production", "Staging", "Local only"];
+  return (
+    <div>
+      <Header right={<SessionTag />}>
+        <Clawd mood="asking" pixel={2.2} />
+        <span className="text-[13px] leading-none font-semibold" style={{ color: T.textPrimary }}>
+          Claude asks
+        </span>
+      </Header>
+      <div className="px-[18px] pb-[11px]">
+        <div className="text-[14px] leading-[17px] font-semibold" style={{ color: T.textPrimary }}>
+          Which deployment target?
+        </div>
+        <div className="mt-2 flex flex-col">
+          {options.map((label, i) => (
+            <div key={label} className="py-[3px]">
+              <div
+                className="flex items-center gap-3 rounded-lg px-2"
+                style={{ height: 34, background: hover === i ? "#1c1c1f" : "#121214" }}
+              >
+                <span
+                  className={`flex items-center justify-center rounded-md text-[11.5px] leading-none font-medium ${MONO}`}
+                  style={{ width: 28, height: 22, background: "#262628", color: T.textSecondary }}
+                >
+                  <span className="font-system">⌃</span>
+                  {i + 1}
+                </span>
+                <span className="text-[13.5px] leading-none" style={{ color: T.textPrimary }}>
+                  {label}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const MdH = ({ children }: { children: ReactNode }) => (
+  <div className="text-[13px] leading-[21px] font-semibold" style={{ color: T.textPrimary }}>
+    {children}
+  </div>
+);
+const MdCode = ({ children }: { children: ReactNode }) => (
+  <code className={`rounded-[3px] bg-white/[0.08] px-[3px] text-[12.5px] ${MONO}`}>{children}</code>
+);
+const MdLi = ({ mark, children }: { mark: string; children: ReactNode }) => (
+  <div className="flex gap-[7px] pl-[7px] text-[13px] leading-[19px]" style={{ color: T.rowText }}>
+    <span className="w-[14px] shrink-0 text-right" style={{ color: T.textSecondary }}>
+      {mark}
+    </span>
+    <span>{children}</span>
+  </div>
+);
+
+/** "Plan ready": the plan as markdown, Keep planning and Approve plan. */
+export function PlanBody() {
+  return (
+    <div>
+      <Header right={<SessionTag />}>
+        <Clawd mood="planning" pixel={2.2} />
+        <span className="text-[13px] leading-none font-semibold" style={{ color: T.textPrimary }}>
+          Plan ready
+        </span>
+      </Header>
+      <div className="px-[18px] pb-[14px]">
+        <div
+          className="rounded-xl px-[14px] pt-[11px] pb-[10px]"
+          style={{ background: "#131315", boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.08)" }}
+        >
+          <MdH>Fix the auth bug</MdH>
+          <MdH>Context</MdH>
+          <p className="text-[13px] leading-[19px]" style={{ color: T.rowText }}>
+            Token validation skips the{" "}
+            <b className="font-semibold" style={{ color: T.textPrimary }}>
+              expiry
+            </b>{" "}
+            check, so stale tokens still pass.
+          </p>
+          <MdH>Steps</MdH>
+          <MdLi mark="1.">
+            In <MdCode>src/auth/middleware.ts</MdCode>, reject missing tokens with <MdCode>AuthError</MdCode>.
+          </MdLi>
+          <MdLi mark="2.">
+            Verify with <MdCode>{"jwt.verify(token, SECRET, { maxAge: '1h' })"}</MdCode>.
+          </MdLi>
+          <MdLi mark="3.">Add tests for missing, expired and valid tokens.</MdLi>
+          <MdH>Verification</MdH>
+          <MdLi mark="•">
+            <MdCode>npm test</MdCode> passes (8 tests).
+          </MdLi>
+        </div>
+        <div className="mt-[10px] flex gap-[10px]">
+          <ActionButton label="Keep planning" hint="⌃N" />
+          <ActionButton label="Approve plan" hint="⌃Y" primary />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TimeChip({ children }: { children: ReactNode }) {
+  return (
+    <span
+      className="inline-flex items-center rounded-[5px] px-1.5 text-[12px] leading-none font-medium"
+      style={{ height: 20, color: T.usageReset, background: "#242426" }}
+    >
+      {children}
+    </span>
+  );
+}
+
+function KeyHint({ keys, label, mono }: { keys: ReactNode; label: string; mono?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-[7px]">
+      <span
+        className={`inline-flex items-center justify-center rounded-[5px] px-[7px] text-[11.5px] leading-none font-bold ${mono ? MONO : ""}`}
+        style={{ height: 22, color: T.chipText, background: T.chip, minWidth: 28 }}
+      >
+        {keys}
+      </span>
+      <span className="text-[13px] leading-none" style={{ color: T.textSecondary }}>
+        {label}
+      </span>
+    </span>
+  );
+}
+
+/** The ⌃G session switcher: usage, the current session, two more, and the key hints. `at` is the highlighted row. */
+export function SwitcherBody({ at = 1 }: { at?: 0 | 1 | 2 }) {
+  const ring = "0 0 0 1.5px " + T.claudeChipText;
+  return (
+    <div className="relative">
+      <UsageHeader />
+      {/* The current session, as a card. */}
+      <div
+        className="absolute flex items-center gap-[14px] rounded-[14px] px-[16px]"
+        style={{
+          left: 12,
+          right: 12,
+          top: 42 - ROW.top,
+          height: 75,
+          background: "#1d1d1f",
+          boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.1)",
+        }}
+      >
+        <div className="flex items-center gap-[5px]" style={{ width: 36 }}>
+          <Clawd mood="writing" pixel={2.8} />
+          <Glyph mood="writing" pixel={2.8} />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-[5px] leading-none">
+          <span className="text-[14px] font-semibold" style={{ color: T.textPrimary }}>
+            api · fix auth bug
+          </span>
+          <span className="text-[13px]" style={{ color: T.textSecondary }}>
+            You: fix the auth bug in middleware
+          </span>
+          <span className="text-[13px]" style={{ color: "#2f81f7" }}>
+            Writing middleware.ts
+          </span>
+        </div>
+        <div className="flex items-start gap-[14px] self-start pt-[17px]">
+          <ClaudeChip />
+          <Archive size={15} strokeWidth={1.8} style={{ color: T.textSecondary }} />
+        </div>
+        <span
+          aria-hidden="true"
+          className="absolute inset-0 rounded-[14px]"
+          style={{
+            boxShadow: ring,
+            opacity: at === 0 ? 1 : 0,
+            transition: "opacity 220ms ease-out",
+          }}
+        />
+      </div>
+      <SwitcherRow top={126 - ROW.top} mood="working" title="backend server" time="1h" lit={at === 1} />
+      <SwitcherRow top={164.5 - ROW.top} mood="done" title="db · optimize queries" time="5h" lit={at === 2} />
+      {/* The highlight: one outline that slides between the two rows. */}
+      <span
+        aria-hidden="true"
+        className="absolute rounded-xl"
+        style={{
+          left: 12,
+          right: 12,
+          top: 126 - ROW.top,
+          height: 37,
+          boxShadow: ring,
+          opacity: at === 0 ? 0 : 1,
+          transform: `translateY(${at === 0 ? -8 : at === 1 ? 0 : 38.5}px)`,
+          transition: "transform 340ms cubic-bezier(0.34, 1.3, 0.5, 1), opacity 200ms ease-out",
+        }}
+      />
+      <div className="absolute inset-x-0 flex justify-center gap-[15px]" style={{ top: 205 - ROW.top }}>
+        <KeyHint keys="↑↓" label="choose" />
+        <KeyHint keys="↩" label="jump" />
+        <KeyHint keys="⌃G" label="next" />
+        <KeyHint keys="esc" label="close" mono />
+      </div>
+    </div>
+  );
+}
+
+function SwitcherRow({
+  top,
+  mood,
+  title,
+  time,
+  lit,
+}: {
+  top: number;
+  mood: "working" | "done";
+  title: string;
+  time: string;
+  lit: boolean;
+}) {
+  return (
+    <div
+      className="absolute flex items-center gap-3 rounded-xl px-[14px]"
+      style={{
+        left: 12,
+        right: 12,
+        top,
+        height: 37,
+        background: lit ? "#161617" : "transparent",
+        transition: "background-color 200ms ease-out",
+      }}
+    >
+      <Clawd mood={mood} pixel={1.9} />
+      <span className="flex-1 text-[14.5px] leading-none font-medium" style={{ color: "#e6e6e9" }}>
+        {title}
+      </span>
+      <ClaudeChip />
+      <TimeChip>{time}</TimeChip>
     </div>
   );
 }

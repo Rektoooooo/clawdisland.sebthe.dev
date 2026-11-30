@@ -33,6 +33,9 @@ export const STILL_T = 0.7;
 /** Lets a parent (the hero) freeze or pause every LED inside it. */
 export const LedClock = createContext<{ frozenAt?: number; paused?: boolean }>({});
 
+/** The LED clock's "now", for a timeline that wants to start something (Clawd's boot) at this moment. */
+export const ledNow = () => performance.now() / 1000;
+
 /** Seconds on the shared clock; `ref` goes on the element so the loop only runs while it is visible. */
 export function useLedTime<T extends Element>(): [RefObject<T | null>, number] {
   const { frozenAt, paused } = useContext(LedClock);

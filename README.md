@@ -18,18 +18,24 @@ npm run dev
 
 ## Assets
 
-`npm run assets` rebuilds `src/assets/shots/` (transparent island captures and onboarding crops as AVIF and WebP at
-1x and 2x, plus `sizes.ts`) and the icons in `public/` from the renders in `raw/`.
+`npm run assets` rebuilds the icons (`public/`, `src/assets/icon.png`) from `raw/appicon-1024.png`. `raw/` also holds
+the 2x captures of the app that the island mocks are drawn from.
 
 ## How it is put together
 
-- `src/sections/`: one file per band of the page, in page order (see `src/App.tsx`).
-- `src/components/`: layout primitives (`Section`, `Rail`, `Container`), type styles, nav, buttons, the `Shot`
-  picture component, `Wallpaper` panels and the card row.
-- `src/illustrations/`: `HeroStage` (the live island in the hero).
-- `src/index.css`: design tokens (`@theme`) and the dot-grid and wallpaper utilities.
+- `src/sections/`: one file per band of the page, in page order (see `src/App.tsx`). `Story.tsx` is the pinned
+  scroll story (its chapters live in `storyData.ts`).
+- `src/components/`: layout primitives (`Section`, `Rail`, `Container`), type styles, nav, buttons and the LED
+  `Clawd` (`components/led`).
+- `src/illustrations/`: `MacBook` (the screen frame, shared by the hero and the story), `MoodGlow`, `HeroStage` (the
+  hero's boot-and-loop story) and `island/`, the live island: `Island.tsx` (the engine), `spring.ts` (a rAF spring
+  solver that writes the clip-path straight to the DOM), `parts.tsx` (the bodies, drawn in points like the app),
+  `metrics.ts` and `timeline.ts`.
+- `src/index.css`: design tokens (`@theme`) and the island's keyframes.
 
-In development, `/?demo=<name>` shows one illustration alone (see `src/Demo.tsx`).
+Test hooks (screenshots): `/?t=<ms>` freezes the hero at a moment of its timeline (0 the camera alone, ~1150 the boot,
+~2400 asleep, ~5600 writing, ~8200 the permission, ~13600 the completion), `/?chapter=<1-5>&step=<n>` freezes a story
+step. In development, `/?demo=<name>` shows one illustration alone (see `src/Demo.tsx`).
 
 `node scripts/shot.mjs`, `scroll-shots.mjs` and `check.mjs` take screenshots and run checks with Playwright. Set
 `PW_CHANNEL=chrome` to use the installed Google Chrome when no Playwright Chromium is cached.

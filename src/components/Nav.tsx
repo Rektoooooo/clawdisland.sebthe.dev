@@ -8,7 +8,7 @@ import { GITHUB } from "../lib/links";
 type NavEntry = { label: string; href: string };
 
 export const NAV: NavEntry[] = [
-  { label: "Features", href: "#features" },
+  { label: "Features", href: "#story" },
   { label: "Clawd", href: "#clawd" },
   { label: "Shortcuts", href: "#shortcuts" },
   { label: "Privacy", href: "#privacy" },

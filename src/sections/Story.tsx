@@ -1,0 +1,212 @@
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Rail, Section, cx } from "../components/layout";
+import { Eyebrow, H2, symbolize } from "../components/typography";
+import { Island } from "../illustrations/island/Island";
+import { MacBook, type StageGeometry } from "../illustrations/MacBook";
+import { MoodGlow } from "../illustrations/MoodGlow";
+import { Caption } from "../illustrations/Caption";
+import { LedClock } from "../components/led";
+import { glowOf } from "../illustrations/island/metrics";
+import { usePrefersReducedMotion } from "../lib/motion";
+import { CHAPTERS } from "./storyData";
+
+/** `?chapter=<1-5>&step=<n>` freezes a state (screenshots). */
+function frozenFromUrl(): { chapter: number; step: number } | null {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const c = q.get("chapter");
+  if (c === null || Number.isNaN(+c)) return null;
+  const chapter = Math.min(CHAPTERS.length, Math.max(1, Math.round(+c))) - 1;
+  const step = Math.min(CHAPTERS[chapter].steps.length, Math.max(1, Math.round(+(q.get("step") ?? 1)))) - 1;
+  return { chapter, step };
+}
+
+/**
+ * "One island. Every moment.": five chapters beside a pinned MacBook (on a phone, the screen pins to the
+ * top and the chapters scroll beneath it). The island's state follows the scroll: each chapter is split
+ * into steps at even thresholds of its own progress, and the island springs from one to the next.
+ */
+export function Story() {
+  const frozen = useRef(frozenFromUrl()).current;
+  const reduced = usePrefersReducedMotion();
+  const [at, setAt] = useState(frozen ?? { chapter: 0, step: 0 });
+  const [bounce, setBounce] = useState(0);
+  const [onScreen, setOnScreen] = useState(false);
+
+  const stageRef = useRef<HTMLDivElement>(null);
+  const stickyRef = useRef<HTMLDivElement>(null);
+  const chapterRefs = useRef<(HTMLElement | null)[]>([]);
+  const fillRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const atRef = useRef(at);
+
+  // The scroll: which chapter holds the reading line, and how far through it we are.
+  useEffect(() => {
+    if (frozen) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const vh = window.innerHeight;
+      const desktop = window.matchMedia("(min-width: 1024px)").matches;
+      const sticky = stickyRef.current?.getBoundingClientRect();
+      // The reading line: the middle of the free space (beside the screen on desktop, under it on a phone).
+      const line = desktop || !sticky ? vh * 0.5 : (sticky.bottom + vh) / 2;
+      const rects = chapterRefs.current.map((el) => el?.getBoundingClientRect());
+      let chapter = 0;
+      let p = 0;
+      rects.forEach((r, i) => {
+        if (!r) return;
+        if (line >= r.top) {
+          chapter = i;
+          p = Math.min(0.999, Math.max(0, (line - r.top) / r.height));
+        }
+      });
+      const n = CHAPTERS[chapter].steps.length;
+      const step = Math.min(n - 1, Math.floor(p * n));
+      fillRefs.current.forEach((el, i) => {
+        if (el) el.style.transform = `scaleX(${i < chapter ? 1 : i === chapter ? p : 0})`;
+      });
+      const prev = atRef.current;
+      if (prev.chapter !== chapter || prev.step !== step) {
+        atRef.current = { chapter, step };
+        setAt({ chapter, step });
+      }
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [frozen]);
+
+  useLayoutEffect(() => {
+    const el = stageRef.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([entry]) => setOnScreen(entry.isIntersecting), { rootMargin: "120px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+
+  const step = CHAPTERS[at.chapter].steps[at.step];
+  // Each arrival that needs you gives the island its attention bounce.
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) {
+      first.current = false;
+      return;
+    }
+    if (step.bounce && onScreen) setBounce((b) => b + 1);
+  }, [at.chapter, at.step]);
+
+  const instant = reduced || frozen !== null;
+  const glow = glowOf(step.island);
+
+  return (
+    <Section id="story" className="overflow-x-clip">
+      <Rail pad="none">
+        <div className="px-5 pt-16 pb-10 sm:px-6 md:px-10 md:pt-24 md:pb-14 xl:px-12">
+          <Eyebrow className="mb-3">Features</Eyebrow>
+          <H2 className="max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] xl:text-[4rem] xl:leading-[1.03]">
+            One island. Every moment.
+          </H2>
+        </div>
+        <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-x-10 xl:gap-x-16">
+          {/* The screen. On a phone it pins to the top, on a solid band the chapters scroll beneath. */}
+          <div
+            ref={stickyRef}
+            className="sticky top-14 z-20 border-b border-white/6 bg-background px-3 pt-3 pb-2 sm:px-6 lg:static lg:z-auto lg:col-start-2 lg:row-start-1 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pr-10 xl:pr-12"
+          >
+            <div id="story-stage" ref={stageRef} className="relative lg:sticky lg:top-[12vh] lg:pt-4">
+              <MoodGlow
+                glow={glow}
+                className="absolute top-[-4rem] left-1/2 -z-10 h-[30rem] w-[44rem] max-w-[200%] -translate-x-1/2"
+                alpha={0.22}
+                shape="ellipse 50% 50% at 50% 40%"
+              />
+              <MacBook
+                variant="story"
+                glow={glow}
+                label="Clawd Island on a MacBook, changing with each chapter: working states, a permission, a question and a plan, a completion card, the session switcher and the sleeping island."
+              >
+                {(g: StageGeometry) => (
+                  <LedClock.Provider value={{ frozenAt: frozen ? 0.7 : undefined, paused: !onScreen }}>
+                    <Island
+                      state={step.island}
+                      scale={g.S}
+                      expandedW={g.E}
+                      left={g.left}
+                      bounce={bounce}
+                      highlight={step.highlight}
+                      hover={step.hover}
+                      instant={instant}
+                    />
+                  </LedClock.Provider>
+                )}
+              </MacBook>
+              <div className="mt-3 md:mt-4">
+                <Caption caption={step.caption} />
+                <ol className="mx-auto mt-1 flex max-w-[22rem] gap-1.5" aria-label="Chapters">
+                  {CHAPTERS.map((c, i) => (
+                    <li key={c.title} className="flex-1">
+                      <a
+                        href={`#story-ch-${i + 1}`}
+                        aria-label={`Chapter ${i + 1}: ${c.title}`}
+                        aria-current={i === at.chapter ? "step" : undefined}
+                        className="block py-2"
+                      >
+                        <span className="block h-[3px] overflow-hidden rounded-full bg-white/12">
+                          <span
+                            ref={(el) => {
+                              fillRefs.current[i] = el;
+                            }}
+                            className="block h-full origin-left bg-ink/80"
+                            style={{ transform: `scaleX(${i < at.chapter ? 1 : i === at.chapter ? 0.5 : 0})` }}
+                          />
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ol>
+              </div>
+            </div>
+          </div>
+          <div className="lg:col-start-1 lg:row-start-1">
+            {CHAPTERS.map((c, i) => (
+              <section
+                key={c.title}
+                id={`story-ch-${i + 1}`}
+                ref={(el) => {
+                  chapterRefs.current[i] = el;
+                }}
+                aria-label={c.title}
+                className="flex min-h-[58vh] scroll-mt-40 items-center px-5 py-10 sm:px-6 md:px-10 lg:min-h-[90vh] lg:scroll-mt-0 xl:px-12"
+              >
+                <div
+                  className={cx(
+                    "max-w-md transition-opacity duration-500 ease-out",
+                    i === at.chapter ? "opacity-100" : "opacity-30",
+                  )}
+                >
+                  <p className="mb-4 font-mono text-xs tracking-wide text-brand-content tabular-nums">
+                    {String(i + 1).padStart(2, "0")} / {String(CHAPTERS.length).padStart(2, "0")}
+                  </p>
+                  <h3 className="font-display text-[2rem] leading-[1.08] font-[450] tracking-[-0.03em] text-ink sm:text-4xl xl:text-[2.75rem]">
+                    {c.title}
+                  </h3>
+                  <p className="mt-5 text-base leading-7 text-muted-foreground xl:text-lg xl:leading-8">
+                    {symbolize(c.text)}
+                  </p>
+                </div>
+              </section>
+            ))}
+          </div>
+        </div>
+      </Rail>
+    </Section>
+  );
+}

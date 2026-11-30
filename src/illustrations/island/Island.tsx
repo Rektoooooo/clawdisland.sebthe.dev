@@ -1,124 +1,105 @@
-import { useRef, type CSSProperties, type ReactNode } from "react";
-import { CameraPill, CompactBody, CompletionBody, IdleBody, PermissionBody } from "./parts";
-import { COMPLETION_H, PERMISSION_H, PILL, ROW, shapeOf, type Compact, type IslandState } from "./metrics";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  CameraPill,
+  CompactBody,
+  CompletionBody,
+  IdleBody,
+  PermissionBody,
+  PlanBody,
+  QuestionBody,
+  SwitcherBody,
+} from "./parts";
+import {
+  COMPLETION_H,
+  MAX_H,
+  PERMISSION_H,
+  PLAN_H,
+  QUESTION_H,
+  ROW,
+  SWITCHER_H,
+  isPopup,
+  shapeOf,
+  type Compact,
+  type IslandState,
+  type Kind,
+} from "./metrics";
+import { SPRINGS, ShapeSpring, Spring, type Rect, type SpringCfg } from "./spring";
 
-/** Room around the black layer so the spring's overshoot can show. */
-const MARGIN = 14;
-const MAX_H = PERMISSION_H;
-/** The spring-like curve of the app's morph (0.42s, a little overshoot). */
-const MORPH = "420ms cubic-bezier(0.34, 1.22, 0.5, 1)";
+/** Room around the black layer so a bouncy spring's overshoot can show. */
+const MARGIN = 18;
+
+/** The inset of the clip inside a black layer that spans the island's box plus MARGIN all round. */
+function insetOf(r: Rect, cx: number) {
+  const bottom = ROW.top + MAX_H - (r.top + r.h);
+  return `inset(${r.top + MARGIN}px ${cx - r.r + MARGIN}px ${bottom + MARGIN}px ${cx - r.l + MARGIN}px round ${r.radius}px)`;
+}
+
+/** Theme.Motion's choice of spring for a change of shape. */
+function springFor(prev: Kind, next: Kind): SpringCfg {
+  if (prev === "hidden") return SPRINGS.powerOn;
+  if (next === "hidden") return SPRINGS.collapse;
+  if (isPopup(next)) return SPRINGS.expand;
+  if (isPopup(prev)) return SPRINGS.collapse;
+  if (prev === "compact" && next === "compact") return SPRINGS.resize;
+  return SPRINGS.morph;
+}
+
+/** Keeps a layer's content mounted while it fades out, then drops it (the hidden ones cost nothing). */
+function useMounted(active: boolean, instant: boolean) {
+  const [mounted, setMounted] = useState(active);
+  useEffect(() => {
+    if (active) return setMounted(true);
+    const id = window.setTimeout(() => setMounted(false), instant ? 0 : 450);
+    return () => window.clearTimeout(id);
+  }, [active, instant]);
+  return mounted || active;
+}
 
 /**
- * One layer of content. A layer that leaves fades out first (the app's contentOut), the one that
- * arrives fades in after the shape has started to move (contentIn + delay), so two never overlap.
+ * One layer of content. A popup's content scale-fades in from the top after the shape has started to
+ * move (the app's ScaleFade: 0.82 → 1, a 4px blur clearing, 0.18s after a 0.07s delay); a layer that
+ * leaves fades out first, so two never overlap. `appear` is off for the compact layer, whose wings
+ * slide in by themselves.
  */
 function Layer({
   active,
-  delay = 150,
+  instant,
+  popup,
+  appear = true,
   children,
   style,
 }: {
   active: boolean;
-  delay?: number;
+  instant: boolean;
+  popup?: boolean;
+  appear?: boolean;
   children: ReactNode;
-  style?: CSSProperties;
+  style: CSSProperties;
 }) {
+  const mounted = useMounted(active, instant);
+  const ease = "cubic-bezier(0.22, 1, 0.36, 1)";
+  const transition = instant
+    ? "none"
+    : active
+      ? appear
+        ? `opacity 180ms ease-out 70ms, transform 260ms ${ease} 70ms, filter 180ms ease-out 70ms, visibility 0s`
+        : "visibility 0s"
+      : "opacity 90ms ease-out, transform 120ms ease-out, filter 90ms ease-out, visibility 0s linear 120ms";
   return (
     <div
       aria-hidden={!active}
       className="pointer-events-none absolute"
       style={{
         opacity: active ? 1 : 0,
-        transition: active ? `opacity 200ms ease-out ${delay}ms` : "opacity 90ms ease-out",
+        visibility: active ? "visible" : "hidden",
+        transform: popup ? `scale(${active ? 1 : 0.82})` : undefined,
+        transformOrigin: "50% 0",
+        filter: popup && !active ? "blur(4px)" : "none",
+        transition,
         ...style,
       }}
     >
-      {children}
-    </div>
-  );
-}
-
-/**
- * The live island, drawn in points around the camera at `scale`. A fixed-size black layer is clipped to
- * the state's shape (`clip-path: inset(... round r)`, so only clip-path animates) while the content
- * of each state crossfades on top.
- *
- * `expandedW` is the popup width (648 in the app); the camera sits at its centre.
- */
-export function Island({
-  state,
-  scale,
-  expandedW,
-  left,
-  hot,
-  down,
-  instant,
-}: {
-  state: IslandState;
-  scale: number;
-  expandedW: number;
-  /** Left edge of the island's box in its parent, in px. */
-  left: number;
-  hot: boolean;
-  down: boolean;
-  /** Skips the morph (a frozen frame). */
-  instant?: boolean;
-}) {
-  const E = expandedW;
-  const cx = E / 2;
-  const sh = shapeOf(state, E);
-  // Insets of the clip inside the black layer, which spans the island plus MARGIN around it.
-  const inset = `inset(${ROW.top + MARGIN}px ${cx - sh.r + MARGIN}px ${MAX_H - sh.h + MARGIN}px ${cx - sh.l + MARGIN}px round ${sh.radius}px)`;
-  const tr = instant ? "none" : `clip-path ${MORPH}`;
-  const compact = state.kind === "compact" ? state : null;
-  const c = useLastCompact(compact);
-
-  return (
-    <div
-      className="pointer-events-none absolute top-0 font-system"
-      style={{ left, width: E, height: ROW.top + MAX_H, transform: `scale(${scale})`, transformOrigin: "0 0" }}
-    >
-      {/* Soft shadow under the shape, clipped by the same inset so it grows with it. */}
-      <div
-        aria-hidden="true"
-        className="absolute bg-black"
-        style={{
-          left: -MARGIN,
-          right: -MARGIN,
-          top: -MARGIN + 6,
-          bottom: -MARGIN - 6,
-          clipPath: inset,
-          transition: tr,
-          filter: "blur(9px)",
-          opacity: 0.4,
-        }}
-      />
-      <div
-        aria-hidden="true"
-        className="absolute bg-black"
-        style={{ left: -MARGIN, right: -MARGIN, top: -MARGIN, bottom: -MARGIN, clipPath: inset, transition: tr }}
-      />
-      <Layer active={state.kind === "idle"} style={{ left: cx - 63, top: ROW.top, width: 126, height: ROW.h }}>
-        <IdleBody />
-      </Layer>
-      <Layer active={state.kind === "compact"} style={{ left: cx - 171.5, top: ROW.top, width: 400, height: ROW.h }}>
-        <CompactBody mood={c.mood} text={c.text} bell={c.bell} sessions={c.sessions} />
-      </Layer>
-      <Layer
-        active={state.kind === "permission"}
-        delay={170}
-        style={{ left: 0, top: ROW.top, width: E, height: PERMISSION_H }}
-      >
-        <PermissionBody hot={hot} down={down} />
-      </Layer>
-      <Layer
-        active={state.kind === "completion"}
-        delay={170}
-        style={{ left: 0, top: ROW.top, width: E, height: COMPLETION_H }}
-      >
-        <CompletionBody />
-      </Layer>
-      <CameraPill cx={cx} />
+      {mounted ? children : null}
     </div>
   );
 }
@@ -132,35 +113,244 @@ function useLastCompact(now: Compact | null) {
   return ref.current;
 }
 
-/** A compact or idle island on its own, in a black capsule (the pills strip). */
-export function StaticPill({
+type Engine = {
+  shape: ShapeSpring;
+  wingL: Spring;
+  wingR: Spring;
+  bounce: Spring;
+  raf: number;
+  last: number;
+  prev: Kind;
+};
+
+/**
+ * The live island, drawn in points around the camera at `scale`. A fixed-size black layer is clipped to
+ * the state's shape (`clip-path: inset(... round r)`), and a spring solver steps that shape once per
+ * animation frame and writes it straight to the DOM: nothing re-renders while it moves, and a change
+ * that arrives mid-way continues from the current position and velocity. The contents of each state
+ * ride on top: popups scale-fade in from the top, the compact wings slide out of the camera, a changed
+ * status pushes in from below, and `bounce` gives the whole island the app's attention bounce.
+ *
+ * `expandedW` is the popup width (648 in the app); the camera sits at its centre.
+ */
+export function Island({
   state,
   scale,
+  expandedW,
+  left,
+  bounce = 0,
+  bootAt,
+  hot = false,
+  down = false,
+  highlight = 1,
+  hover = -1,
+  instant = false,
 }: {
-  state: Exclude<IslandState, { kind: "permission" | "completion" }>;
+  state: IslandState;
   scale: number;
+  expandedW: number;
+  /** Left edge of the island's box in its parent, in px. */
+  left: number;
+  /** Counts attention bounces: every change plays one. */
+  bounce?: number;
+  /** Launch: Clawd's LEDs light up one by one from this moment (the LED clock, seconds). */
+  bootAt?: number;
+  hot?: boolean;
+  down?: boolean;
+  /** Which row of the switcher is highlighted. */
+  highlight?: 0 | 1 | 2;
+  /** Which question option the pointer is over (-1: none). */
+  hover?: number;
+  /** Skips every animation (a frozen frame, reduced motion). */
+  instant?: boolean;
 }) {
-  const sh = shapeOf(state, 648);
-  const w = sh.l + sh.r;
+  const E = expandedW;
+  const cx = E / 2;
+  const cxRef = useRef(cx);
+  cxRef.current = cx;
+  const target = shapeOf(state, E);
+  const kind = state.kind;
+
+  const blackRef = useRef<HTMLDivElement>(null);
+  const shadowRef = useRef<HTMLDivElement>(null);
+  const wingLRef = useRef<HTMLDivElement>(null);
+  const wingRRef = useRef<HTMLDivElement>(null);
+  const bounceRef = useRef<HTMLDivElement>(null);
+  const eng = useRef<Engine | null>(null);
+  const initial = useRef("");
+  if (!eng.current) {
+    eng.current = {
+      shape: new ShapeSpring(target),
+      wingL: new Spring(1),
+      wingR: new Spring(1),
+      bounce: new Spring(1),
+      raf: 0,
+      last: 0,
+      prev: kind,
+    };
+    initial.current = insetOf(target, cx);
+  }
+
+  function write() {
+    const e = eng.current!;
+    const clip = insetOf(e.shape.rect, cxRef.current);
+    if (blackRef.current) blackRef.current.style.clipPath = clip;
+    if (shadowRef.current) shadowRef.current.style.clipPath = clip;
+    const wing = (el: HTMLDivElement | null, w: number, dx: number) => {
+      if (!el) return;
+      el.style.transform = `translateX(${(1 - w) * dx}px)`;
+      el.style.opacity = String(Math.min(1, Math.max(0, w * 1.6)));
+    };
+    wing(wingLRef.current, e.wingL.x, 36);
+    wing(wingRRef.current, e.wingR.x, -36);
+    if (bounceRef.current) bounceRef.current.style.transform = `scale(${e.bounce.x})`;
+  }
+
+  function frame(now: number) {
+    const e = eng.current!;
+    const dt = e.last ? (now - e.last) / 1000 : 1 / 60;
+    e.last = now;
+    e.shape.step(dt);
+    e.wingL.step(dt);
+    e.wingR.step(dt);
+    e.bounce.step(dt);
+    write();
+    if (e.shape.resting && e.wingL.resting && e.wingR.resting && e.bounce.resting) {
+      e.raf = 0;
+      e.last = 0;
+    } else e.raf = requestAnimationFrame(frame);
+  }
+  function kick() {
+    const e = eng.current!;
+    if (!e.raf) e.raf = requestAnimationFrame(frame);
+  }
+
+  // A new state: the shape springs to it (or jumps, when nothing may move).
+  const signature = `${kind}|${target.l}|${target.r}|${target.h}`;
+  useLayoutEffect(() => {
+    const e = eng.current!;
+    const prev = e.prev;
+    e.prev = kind;
+    const timers: number[] = [];
+    if (instant) {
+      e.shape.jump(target);
+      e.wingL.jump(1);
+      e.wingR.jump(1);
+      write();
+      return;
+    }
+    e.shape.to(target, springFor(prev, kind));
+    if (kind === "compact" && prev !== "compact") {
+      // The wings wait for the shape to start growing, then slide out of the camera.
+      const delay = prev === "hidden" || isPopup(prev) ? 160 : 0;
+      e.wingL.jump(0);
+      e.wingR.jump(0);
+      write();
+      timers.push(window.setTimeout(() => (e.wingL.to(1, SPRINGS.wing), kick()), delay));
+      timers.push(window.setTimeout(() => (e.wingR.to(1, SPRINGS.wing), kick()), delay + 40));
+    }
+    kick();
+    return () => timers.forEach(window.clearTimeout);
+  }, [signature, instant]);
+
+  // Attention: the whole island pops to 1.07 and settles back, from the middle of the pill.
+  const seenBounce = useRef(bounce);
+  useEffect(() => {
+    if (bounce === seenBounce.current) return;
+    seenBounce.current = bounce;
+    if (instant) return;
+    const e = eng.current!;
+    e.bounce.to(1.07, SPRINGS.bounce);
+    kick();
+    const id = window.setTimeout(() => (e.bounce.to(1, SPRINGS.bounce), kick()), 120);
+    return () => window.clearTimeout(id);
+  }, [bounce, instant]);
+
+  useEffect(
+    () => () => {
+      const e = eng.current;
+      if (!e) return;
+      cancelAnimationFrame(e.raf);
+      e.raf = 0;
+      e.last = 0;
+    },
+    [],
+  );
+
+  const c = useLastCompact(kind === "compact" ? (state as Compact) : null);
+  const pillMid = 8.5 + 15.5;
+
   return (
-    <div className="relative font-system" style={{ width: w * scale, height: ROW.h * scale }} role="img">
-      <div
-        className="absolute top-0 left-0 bg-black"
-        style={{
-          width: w,
-          height: ROW.h,
-          borderRadius: ROW.h / 2,
-          transform: `scale(${scale})`,
-          transformOrigin: "0 0",
-          boxShadow: "0 6px 16px rgb(0 0 0 / 0.45)",
-        }}
-      >
-        {state.kind === "idle" ? (
-          <IdleBody l={sh.l} />
-        ) : (
-          <CompactBody l={sh.l} mood={state.mood} text={state.text} bell={state.bell} sessions={state.sessions} />
-        )}
-        <CameraPill cx={sh.l} top={PILL.top - ROW.top} />
+    <div
+      data-island
+      className="pointer-events-none absolute top-0 font-system"
+      style={{ left, width: E, height: ROW.top + MAX_H, transform: `scale(${scale})`, transformOrigin: "0 0" }}
+    >
+      <div ref={bounceRef} className="absolute inset-0" style={{ transformOrigin: `${cx}px ${pillMid}px` }}>
+        {/* Soft shadow under the shape, clipped by the same inset so it grows with it. */}
+        <div
+          ref={shadowRef}
+          aria-hidden="true"
+          className="absolute bg-black"
+          style={{
+            left: -MARGIN,
+            right: -MARGIN,
+            top: -MARGIN + 6,
+            bottom: -MARGIN - 6,
+            clipPath: initial.current,
+            filter: "blur(9px)",
+            opacity: 0.4,
+          }}
+        />
+        <div
+          ref={blackRef}
+          aria-hidden="true"
+          className="absolute bg-black"
+          style={{ left: -MARGIN, right: -MARGIN, top: -MARGIN, bottom: -MARGIN, clipPath: initial.current }}
+        />
+        <Layer
+          active={kind === "idle"}
+          instant={instant}
+          style={{ left: cx - 63, top: ROW.top, width: 126, height: ROW.h }}
+        >
+          <IdleBody bootAt={bootAt} />
+        </Layer>
+        <Layer
+          active={kind === "compact"}
+          instant={instant}
+          appear={false}
+          style={{ left: cx - 171.5, top: ROW.top, width: 400, height: ROW.h }}
+        >
+          <CompactBody
+            mood={c.mood}
+            text={c.text}
+            bell={c.bell}
+            sessions={c.sessions}
+            bootAt={bootAt}
+            leftRef={wingLRef}
+            rightRef={wingRRef}
+          />
+        </Layer>
+        {(
+          [
+            ["permission", PERMISSION_H, <PermissionBody hot={hot} down={down} />],
+            ["question", QUESTION_H, <QuestionBody hover={hover} />],
+            ["plan", PLAN_H, <PlanBody />],
+            ["switcher", SWITCHER_H, <SwitcherBody at={highlight} />],
+            ["completion", COMPLETION_H, <CompletionBody />],
+          ] as const
+        ).map(([k, h, body]) => (
+          <Layer
+            key={k}
+            active={kind === k}
+            instant={instant}
+            popup
+            style={{ left: 0, top: ROW.top, width: E, height: h }}
+          >
+            {body}
+          </Layer>
+        ))}
+        <CameraPill cx={cx} />
       </div>
     </div>
   );

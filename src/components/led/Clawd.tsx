@@ -1,6 +1,6 @@
 import { LedGrid } from "./LedGrid";
 import { useLedTime } from "./clock";
-import { MOOD_BY_ID, SLEEP_Z, clawdPose, glyphLevels, type MoodId } from "./mascot";
+import { MOOD_BY_ID, SLEEP_Z, booting, clawdPose, glyphLevels, type MoodId } from "./mascot";
 
 /**
  * Clawd, animated per mood: a 7×4 LED sprite. `pixel` is the size of one LED in CSS px. Motion is
@@ -13,16 +13,21 @@ export function Clawd({
   pixel = 2.3,
   color,
   t,
+  bootAt,
   className,
 }: {
   mood: MoodId;
   pixel?: number;
   color?: string;
   t?: number;
+  /** Launch: his LEDs light up one by one from this moment, on the LED clock (seconds). Unset: fully lit. */
+  bootAt?: number;
   className?: string;
 }) {
   const [ref, now] = useLedTime<HTMLSpanElement>();
-  const p = clawdPose(mood, t ?? now);
+  const time = t ?? now;
+  const p = clawdPose(mood, time);
+  const levels = bootAt === undefined ? p.levels : booting(p.levels, time - bootAt);
   const k = pixel / 2.3;
   return (
     <span
@@ -37,7 +42,7 @@ export function Clawd({
           transformOrigin: "50% 100%",
         }}
       >
-        <LedGrid levels={p.levels} pixel={pixel} color={color ?? MOOD_BY_ID[mood].color} />
+        <LedGrid levels={levels} pixel={pixel} color={color ?? MOOD_BY_ID[mood].color} />
       </span>
     </span>
   );
