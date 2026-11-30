@@ -27,6 +27,8 @@ import { SPRINGS, ShapeSpring, Spring, type Rect, type SpringCfg } from "./sprin
 
 /** Room around the black layer so a bouncy spring's overshoot can show. */
 const MARGIN = 18;
+/** The popups' content sits half a point higher than the black shape's snapped edge (measured against the captures). */
+const CONTENT_DY = 0;
 
 /** The inset of the clip inside a black layer that spans the island's box plus MARGIN all round. */
 function insetOf(r: Rect, cx: number) {
@@ -283,25 +285,26 @@ export function Island({
   return (
     <div
       data-island
-      className="pointer-events-none absolute top-0 font-system"
+      className="pointer-events-none absolute top-0 font-system [-webkit-font-smoothing:auto]"
       style={{ left, width: E, height: ROW.top + MAX_H, transform: `scale(${scale})`, transformOrigin: "0 0" }}
     >
       <div ref={bounceRef} className="absolute inset-0" style={{ transformOrigin: `${cx}px ${pillMid}px` }}>
         {/* Soft shadow under the shape, clipped by the same inset so it grows with it. */}
         <div
-          ref={shadowRef}
           aria-hidden="true"
-          className="absolute bg-black"
+          className="absolute"
           style={{
             left: -MARGIN,
             right: -MARGIN,
-            top: -MARGIN + 6,
-            bottom: -MARGIN - 6,
-            clipPath: initial.current,
-            filter: "blur(9px)",
-            opacity: 0.4,
+            top: -MARGIN + 5,
+            bottom: -MARGIN - 5,
+            filter: "blur(7px)",
+            opacity: isPopup(kind) ? 0.28 : 0,
+            transition: instant ? "none" : "opacity 200ms ease-out",
           }}
-        />
+        >
+          <div ref={shadowRef} className="absolute inset-0 bg-black" style={{ clipPath: initial.current }} />
+        </div>
         <div
           ref={blackRef}
           aria-hidden="true"
@@ -319,9 +322,10 @@ export function Island({
           active={kind === "compact"}
           instant={instant}
           appear={false}
-          style={{ left: cx - 171.5, top: ROW.top, width: 400, height: ROW.h }}
+          style={{ left: 0, top: ROW.top, width: E, height: ROW.h }}
         >
           <CompactBody
+            cx={cx}
             mood={c.mood}
             text={c.text}
             bell={c.bell}
@@ -345,7 +349,7 @@ export function Island({
             active={kind === k}
             instant={instant}
             popup
-            style={{ left: 0, top: ROW.top, width: E, height: h }}
+            style={{ left: 0, top: ROW.top + CONTENT_DY, width: E, height: h }}
           >
             {body}
           </Layer>

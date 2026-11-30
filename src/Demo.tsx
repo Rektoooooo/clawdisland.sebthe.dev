@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { Compare } from "./Compare";
 import { HeroStage } from "./illustrations/HeroStage";
 
 /** Add an entry per illustration so it can be looked at alone, at its real size. */
@@ -28,6 +29,12 @@ const DEMOS: Record<string, () => ReactElement> = {
 
 /** Dev aid: `/?demo=<name>` renders one illustration alone, at its real size, on the page background. */
 export function Demo({ name }: { name: string }) {
+  if (name === "compare")
+    return (
+      <div className="min-h-screen bg-background p-0">
+        <Compare name={new URLSearchParams(location.search).get("state") ?? "permission"} />
+      </div>
+    );
   const Render = DEMOS[name];
   return (
     <div className="flex min-h-screen items-start justify-start bg-background p-10">

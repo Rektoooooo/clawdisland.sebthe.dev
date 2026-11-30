@@ -1,7 +1,7 @@
-import { Archive, ArrowUpRight, Bell, Settings, TriangleAlert, Volume2 } from "lucide-react";
+import { Archive, TriangleAlert } from "lucide-react";
 import type { ReactNode, Ref } from "react";
 import { Clawd, Glyph, SleepZ } from "../../components/led";
-import { COMPACT_LEFT, IDLE_HALF, PILL, RIGHT_START, ROW, type Compact } from "./metrics";
+import { IDLE_HALF, PILL, RIGHT_START, ROW, STATUS_MIN, compactLeft, type Compact } from "./metrics";
 
 /**
  * Pieces of the island, in points, in the system font like the app. Theme.swift's colours.
@@ -23,7 +23,11 @@ export const T = {
   usageOK: "#5fd068",
   usageHigh: "#ff5f57",
   usageLabel: "#d1d1d6",
-  usageReset: "#7a7a7e",
+  usageReset: "#6e6e73",
+  card: "#1c1c1e",
+  timeChipFill: "#222222",
+  timeChipText: "#7a7a7e",
+  blue: "#0a84ff",
 } as const;
 
 export function ClaudeChip() {
@@ -37,14 +41,26 @@ export function ClaudeChip() {
   );
 }
 
-/** Claude's spark, tinted coral. */
+/** Claude's spark in the header (the app tints Claude's tray icon; this is the app's own fallback, 12 rays). */
 export function Starburst({ size = 15 }: { size?: number }) {
+  const outer = size / 2 - 0.8;
+  const inner = outer * 0.22;
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ color: T.coral }}>
-      <g stroke="currentColor" strokeWidth="2.6" strokeLinecap="round">
-        {Array.from({ length: 8 }, (_, i) => (
-          <line key={i} x1="12" y1="3.2" x2="12" y2="8.6" transform={`rotate(${i * 45} 12 12)`} />
-        ))}
+    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true" style={{ color: T.coral }}>
+      <g stroke="currentColor" strokeWidth="1.3" strokeLinecap="round">
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * 2 * Math.PI - Math.PI / 2;
+          const c = size / 2;
+          return (
+            <line
+              key={i}
+              x1={c + inner * Math.cos(a)}
+              y1={c + inner * Math.sin(a)}
+              x2={c + outer * Math.cos(a)}
+              y2={c + outer * Math.sin(a)}
+            />
+          );
+        })}
       </g>
     </svg>
   );
@@ -57,12 +73,7 @@ export function CameraPill({ cx, top = PILL.top }: { cx: number; top?: number })
       aria-hidden="true"
       className="pointer-events-none absolute rounded-full bg-black"
       style={{ left: cx - PILL.w / 2, top, width: PILL.w, height: PILL.h }}
-    >
-      <span
-        className="absolute rounded-full"
-        style={{ right: 11, top: PILL.h / 2 - 4.5, width: 9, height: 9, background: "#131317" }}
-      />
-    </div>
+    ></div>
   );
 }
 
@@ -71,10 +82,13 @@ export function CameraPill({ cx, top = PILL.top }: { cx: number; top?: number })
 function BellChip({ count }: { count: number }) {
   return (
     <span
-      className="island-pop inline-flex shrink-0 items-center gap-1 rounded-full px-2 text-[11px] leading-none font-semibold"
-      style={{ height: 18, color: T.orange, background: "rgb(255 159 10 / 0.22)" }}
+      className="island-pop inline-flex shrink-0 items-center justify-center gap-1 rounded-full text-[11px] leading-none font-semibold"
+      style={{ height: 18, width: count === 1 ? 37 : 37.5, color: T.orange, background: "rgb(255 159 10 / 0.22)" }}
     >
-      <Bell size={9} strokeWidth={0} fill="currentColor" />
+      <svg width="9" height="10.5" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true">
+        <path d="M6 .4a1 1 0 0 1 1 1v.4c2 .5 3.4 2.2 3.4 4.3v2.2c0 .6.3 1.1.8 1.6.3.3.1.8-.3.8H1.1c-.4 0-.6-.5-.3-.8.5-.5.8-1 .8-1.6V6.1c0-2.100 1.400-3.800 3.400-4.300v-.4a1 1 0 0 1 1-1Z" />
+        <path d="M4.2 11.6h3.6a1.800 1.800 0 0 1-3.600 0Z" />
+      </svg>
       {count}
     </span>
   );
@@ -82,11 +96,12 @@ function BellChip({ count }: { count: number }) {
 
 /**
  * The compact island's contents, as two wings that slide out of the camera (Island.tsx moves them). The
- * origin is the shape's left edge; the camera sits `l` points in. Left wing: Clawd, his glyph, a status
- * at least as wide as "Compacting". Right wing: bell, count.
+ * origin is the island box's left edge, the camera sits at `cx`. Left wing (IslandRootView's CompactLeft):
+ * Clawd, his glyph and the status, 8pt apart, starting 14pt inside the shape; the status is at least as
+ * wide as "Compacting". Right wing: bell capsule and "N sessions", starting 10pt past the clear zone.
  */
 export function CompactBody({
-  l = COMPACT_LEFT,
+  cx,
   mood,
   text,
   bell,
@@ -96,7 +111,7 @@ export function CompactBody({
   rightRef,
 }: Partial<Compact> &
   Pick<Compact, "mood" | "text"> & {
-    l?: number;
+    cx: number;
     bootAt?: number;
     leftRef?: Ref<HTMLDivElement>;
     rightRef?: Ref<HTMLDivElement>;
@@ -105,34 +120,36 @@ export function CompactBody({
   const n = sessions ?? 0;
   return (
     <>
-      <div ref={leftRef} className="absolute inset-0 will-change-transform">
-        <div className="absolute flex items-center" style={{ left: 14, top: 0, height: ROW.h }}>
-          <Clawd mood={mood} pixel={2.3} bootAt={bootAt} />
-        </div>
-        <div className="absolute flex items-center" style={{ left: 38, top: 0, height: ROW.h }}>
-          <Glyph mood={mood} pixel={2.2} />
-        </div>
-        <div
-          className="absolute flex items-center text-[11.5px] leading-none font-semibold whitespace-nowrap"
-          style={{ left: 55, top: 0, height: ROW.h, color: T.textPrimary }}
+      <div
+        ref={leftRef}
+        className="absolute flex items-center gap-2 will-change-transform"
+        style={{ left: cx - compactLeft(mood) + 13.75, top: -1, height: ROW.h }}
+      >
+        <Clawd mood={mood} pixel={2.3} bootAt={bootAt} />
+        <Glyph mood={mood} pixel={2.2} />
+        <span
+          className="overflow-visible text-[11.5px] leading-none font-semibold whitespace-nowrap"
+          style={{ minWidth: STATUS_MIN, color: T.textPrimary }}
         >
           <span key={text} className="island-push">
             {text}
           </span>
-        </div>
+        </span>
       </div>
-      <div ref={rightRef} className="absolute inset-0 will-change-transform">
-        <div className="absolute flex items-center gap-2" style={{ left: l + RIGHT_START, top: 0, height: ROW.h }}>
-          {b > 0 && <BellChip key="bell" count={b} />}
-          {n > 0 && (
-            <span className="text-[11.5px] leading-none whitespace-nowrap" style={{ color: T.textSecondary }}>
-              <b className="font-bold" style={{ color: T.textPrimary }}>
-                {n}
-              </b>{" "}
-              {n === 1 ? "session" : "sessions"}
-            </span>
-          )}
-        </div>
+      <div
+        ref={rightRef}
+        className="absolute flex items-center gap-2 will-change-transform"
+        style={{ left: cx + RIGHT_START - 1, top: -1, height: ROW.h }}
+      >
+        {b > 0 && <BellChip key="bell" count={b} />}
+        {n > 0 && (
+          <span className="text-[11.5px] leading-none whitespace-nowrap" style={{ color: T.textSecondary }}>
+            <b className="font-bold" style={{ color: T.textPrimary }}>
+              {n}
+            </b>
+            {n === 1 ? " session" : " sessions"}
+          </span>
+        )}
       </div>
     </>
   );
@@ -154,12 +171,16 @@ export function IdleBody({ l = IDLE_HALF, bootAt }: { l?: number; bootAt?: numbe
 
 /* ---- expanded ----------------------------------------------------------------------------- */
 
-const MONO = "font-system-mono";
+/** SF Mono as SwiftUI sets it advances a touch wider (0.616em) than Chrome's ui-monospace (0.6em). */
+const MONO = "font-system-mono tracking-[0.016em]";
+const CODE = MONO;
 
-export function Header({ children, right }: { children: ReactNode; right: ReactNode }) {
+export function Header({ children, right, gap = 8 }: { children: ReactNode; right: ReactNode; gap?: number }) {
   return (
     <div className="flex items-center justify-between px-[18px]" style={{ height: ROW.h }}>
-      <div className="flex items-center gap-2">{children}</div>
+      <div className="flex items-center" style={{ gap }}>
+        {children}
+      </div>
       {right}
     </div>
   );
@@ -235,8 +256,8 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
         </span>
       </Header>
       <div className="flex flex-col gap-2 px-[18px] pb-[14px]">
-        <div className={`flex items-center gap-2 text-[13px] leading-[16px] font-semibold ${MONO}`}>
-          <TriangleAlert size={12} strokeWidth={1.8} style={{ color: T.orange }} />
+        <div className={`flex items-center gap-2 text-[13px] leading-[16px] font-semibold ${CODE}`}>
+          <TriangleAlert strokeWidth={1.8} style={{ color: T.orange, width: 14.5, height: 12.5 }} />
           <span style={{ color: T.orange }}>Edit</span>
           <span style={{ color: T.textPrimary }}>src/auth/middleware.ts</span>
         </div>
@@ -246,7 +267,7 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
             return (
               <div
                 key={i}
-                className={`flex items-center px-3 text-[12px] whitespace-pre ${MONO}`}
+                className={`flex items-center px-3 text-[12px] whitespace-pre ${CODE}`}
                 style={{ height: 18, background: s.bg }}
               >
                 <span className="w-7 text-right" style={{ color: T.textSecondary }}>
@@ -260,16 +281,16 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
             );
           })}
         </div>
-        <div className={`text-[12px] leading-[15px] ${MONO}`} style={{ color: T.textSecondary }}>
+        <div className={`text-[12px] leading-[15px] ${CODE}`} style={{ color: T.textSecondary }}>
           +3 −1
         </div>
         <div className="text-[12px] leading-[15px]" style={{ color: T.textSecondary }}>
           Always allow: <span style={{ color: T.chipText }}>all edits in this session</span>
         </div>
         <div className="flex gap-[10px] pt-0.5">
-          <ActionButton label="Deny" hint="⌃N" />
-          <ActionButton label="Always allow" hint="⌃A" />
-          <ActionButton label="Allow" hint="⌃Y" primary cursor="allow" hot={hot} down={down} />
+          <ActionButton label="Deny" hint="^N" />
+          <ActionButton label="Always allow" hint="^A" />
+          <ActionButton label="Allow" hint="^Y" primary cursor="allow" hot={hot} down={down} />
         </div>
       </div>
     </div>
@@ -278,41 +299,179 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
 
 function Usage({ label, pct, color, reset }: { label: string; pct: string; color: string; reset: string }) {
   return (
-    <span className="inline-flex gap-[0.55em]">
+    <span className="inline-flex gap-[5px]">
       <span style={{ color: T.usageLabel }}>{label}</span>
       <span style={{ color }}>{pct}</span>
-      <span style={{ color: T.usageReset, fontWeight: 600 }}>{reset}</span>
+      <span style={{ color: T.usageReset, fontWeight: 500 }}>{reset}</span>
     </span>
   );
 }
 
-const Code = ({ children }: { children: ReactNode }) => (
-  <code className={`rounded-[3px] bg-white/[0.07] px-[3px] text-[12px] ${MONO}`}>{children}</code>
-);
+/** gearshape.fill, 13pt. */
+function Gear() {
+  return (
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path
+        fillRule="evenodd"
+        d="M10.3 1.5h3.4l.5 2.7 1.7.7 2.3-1.6 2.4 2.4-1.6 2.3.7 1.7 2.7.5v3.4l-2.7.5-.7 1.7 1.6 2.3-2.4 2.4-2.3-1.6-1.7.7-.5 2.7h-3.4l-.5-2.7-1.7-.7-2.3 1.600-2.4-2.4 1.600-2.3-.7-1.7-2.7-.5v-3.4l2.700-.5.7-1.700-1.600-2.300 2.400-2.400 2.300 1.600 1.700-.7ZM12 8.200a3.800 3.800 0 1 0 0 7.600 3.800 3.800 0 0 0 0-7.600Z"
+      />
+    </svg>
+  );
+}
 
-/** The usage row at the top of the session list and the completion card. */
+/** speaker.wave.2.fill, 12pt. */
+function Speaker() {
+  return (
+    <svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true">
+      <path d="M1 4h2.200L6.300 1.300a.5.5 0 0 1 .8.400v8.600a.5.5 0 0 1-.8.400L3.200 8H1a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
+      <path
+        d="M8.600 4a3 3 0 0 1 0 4M10.200 2.400a5.300 5.300 0 0 1 0 7.200"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.100"
+        strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+/** The pill-row header of the session list and the completion card: Claude's spark and usage, per-model limits, speaker, gear. */
 function UsageHeader() {
   return (
     <Header
       right={
-        <div className="flex items-center gap-[10px]">
-          <span className={`flex gap-[7px] text-[11px] leading-none font-bold ${MONO}`}>
+        <div className="flex items-center gap-1.5">
+          <span className={`flex gap-[5px] pr-1.5 text-[11px] leading-none font-bold ${MONO}`}>
             <span style={{ color: T.usageLabel }}>Fable</span>
             <span style={{ color: T.usageOK }}>0%</span>
-            <span style={{ color: T.usageReset }}>2d16h</span>
+            <span style={{ color: T.usageReset, fontWeight: 500 }}>2d16h</span>
           </span>
-          <Volume2 size={13} strokeWidth={2} style={{ color: T.textSecondary }} />
-          <Settings size={13} strokeWidth={2} style={{ color: T.textSecondary }} />
+          <span className="flex size-6 items-center justify-center" style={{ color: T.textSecondary }}>
+            <Speaker />
+          </span>
+          <span className="flex size-6 items-center justify-center" style={{ color: T.textSecondary }}>
+            <Gear />
+          </span>
         </div>
       }
+      gap={7}
     >
       <Starburst />
       <span className={`flex items-center gap-[7px] text-[11px] leading-none font-bold ${MONO}`}>
         <Usage label="5h" pct="44%" color={T.usageOK} reset="1h28m" />
-        <span className="h-3 w-px bg-white/15" />
+        <span className="h-3 w-px bg-white/[0.16]" />
         <Usage label="7d" pct="90%" color={T.usageHigh} reset="2d16h" />
       </span>
     </Header>
+  );
+}
+
+/* ---- markdown-lite (PlanMarkdown): headings, bullet and numbered lists, **bold**, `code` ------ */
+
+type Block =
+  { t: "h"; text: string } | { t: "li"; mark: string; text: string } | { t: "p"; text: string } | { t: "gap" };
+
+function parse(md: string): Block[] {
+  const out: Block[] = [];
+  for (const raw of md.split("\n")) {
+    const line = raw.trim();
+    if (!line) {
+      if (out.length && out[out.length - 1].t !== "gap") out.push({ t: "gap" });
+      continue;
+    }
+    const num = /^(\d+\.)\s+(.*)$/.exec(line);
+    if (line.startsWith("#")) out.push({ t: "h", text: line.replace(/^#+\s*/, "") });
+    else if (line.startsWith("- ") || line.startsWith("* ")) out.push({ t: "li", mark: "•", text: line.slice(2) });
+    else if (num) out.push({ t: "li", mark: num[1], text: num[2] });
+    else out.push({ t: "p", text: line });
+  }
+  return out;
+}
+
+function Inline({ text, bold }: { text: string; bold?: boolean }) {
+  const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g).filter(Boolean);
+  return (
+    <>
+      {parts.map((p, i) =>
+        p.startsWith("**") ? (
+          <b key={i} className="font-semibold" style={{ color: T.textPrimary }}>
+            {p.slice(2, -2)}
+          </b>
+        ) : p.startsWith("`") ? (
+          <code
+            key={i}
+            className={`text-[12px] ${CODE}`}
+            style={{ color: T.chipText, background: T.chip, lineHeight: 1 }}
+          >
+            {p.slice(1, -1)}
+          </code>
+        ) : (
+          <span key={i} className={bold ? "font-semibold" : undefined}>
+            {p}
+          </span>
+        ),
+      )}
+    </>
+  );
+}
+
+/** Spacing 4; a heading has 2 more above; a blank line is a 4pt gap (so 12 with the spacing). Text 12.5 on 15. */
+function Markdown({ md }: { md: string }) {
+  return (
+    <div className="flex flex-col gap-1 text-[12.5px] leading-[15px]">
+      {parse(md).map((b, i) =>
+        b.t === "h" ? (
+          <div key={i} className="pt-0.5 font-semibold" style={{ color: T.textPrimary }}>
+            <Inline text={b.text} bold />
+          </div>
+        ) : b.t === "li" ? (
+          <div key={i} className="flex items-baseline gap-1.5" style={{ color: T.rowText }}>
+            <span className="min-w-4 text-right" style={{ color: T.textSecondary }}>
+              {b.mark}
+            </span>
+            <span>
+              <Inline text={b.text} />
+            </span>
+          </div>
+        ) : b.t === "p" ? (
+          <div key={i} style={{ color: T.rowText }}>
+            <Inline text={b.text} />
+          </div>
+        ) : (
+          <div key={i} className="h-1" />
+        ),
+      )}
+    </div>
+  );
+}
+
+const REPLY = `Fixed the auth bug and added tests.
+- **Expiry:** tokens older than an hour are now rejected with \`AuthError\` instead of passing.
+- **Missing tokens:** fail fast with a clear error instead of crashing inside \`jwt.verify\`.
+
+All 8 tests pass.`;
+
+function JumpChip() {
+  return (
+    <span
+      className={`inline-flex items-center gap-1 rounded-[4px] px-1.5 text-[10.5px] leading-none font-semibold ${MONO}`}
+      style={{ height: 17, color: T.teal, background: "rgb(64 200 224 / 0.14)" }}
+    >
+      ^G
+      <svg
+        width="8"
+        height="8"
+        viewBox="0 0 8 8"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M1.200 6.800 6.800 1.200M2.200 1.200h4.600v4.600" />
+      </svg>
+    </span>
   );
 }
 
@@ -326,24 +485,18 @@ export function CompletionBody() {
           <Clawd mood="done" pixel={2.8} />
           <Glyph mood="done" pixel={2.8} />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-[3px] leading-none">
-          <span className="text-[13px] font-semibold" style={{ color: T.textPrimary }}>
+        <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+          <span className="text-[13px] leading-4 font-semibold" style={{ color: T.textPrimary }}>
             api · fix auth bug
           </span>
-          <span className="text-[12px]" style={{ color: T.textSecondary }}>
+          <span className="text-[12px] leading-[15px]" style={{ color: T.textSecondary }}>
             Fixed the auth bug and added tests.
           </span>
         </div>
         <div className="flex items-center gap-[10px]">
           <ClaudeChip />
           <span className="size-[7px] rounded-full" style={{ background: T.green }} />
-          <span
-            className={`inline-flex items-center gap-1 rounded-[4px] px-1.5 text-[10.5px] leading-none font-semibold ${MONO}`}
-            style={{ height: 17, color: T.teal, background: "rgb(64 200 224 / 0.14)" }}
-          >
-            ⌃G
-            <ArrowUpRight size={9} strokeWidth={2.6} />
-          </span>
+          <JumpChip />
         </div>
       </div>
       <div
@@ -358,34 +511,8 @@ export function CompletionBody() {
           <span className="truncate">fix the auth bug in middleware</span>
           <b className="ml-auto font-semibold">Done</b>
         </div>
-        <div
-          className="flex flex-col gap-1 px-[14px] py-[10px] text-[12.5px] leading-[17px]"
-          style={{ color: T.rowText }}
-        >
-          <p>Fixed the auth bug and added tests.</p>
-          <p className="flex items-baseline gap-1.5">
-            <span className="w-4 text-right" style={{ color: T.textSecondary }}>
-              •
-            </span>
-            <span>
-              <b className="font-semibold" style={{ color: T.textPrimary }}>
-                Expiry:
-              </b>{" "}
-              tokens older than an hour are now rejected with <Code>AuthError</Code> instead of passing.
-            </span>
-          </p>
-          <p className="flex items-baseline gap-1.5">
-            <span className="w-4 text-right" style={{ color: T.textSecondary }}>
-              •
-            </span>
-            <span>
-              <b className="font-semibold" style={{ color: T.textPrimary }}>
-                Missing tokens:
-              </b>{" "}
-              fail fast with a clear error instead of crashing inside <Code>jwt.verify</Code>.
-            </span>
-          </p>
-          <p className="mt-1.5">All 8 tests pass.</p>
+        <div className="px-[14px] py-[10px]">
+          <Markdown md={REPLY} />
         </div>
       </div>
     </div>
@@ -413,15 +540,14 @@ export function QuestionBody({ hover = -1 }: { hover?: number }) {
           {options.map((label, i) => (
             <div key={label} className="py-[3px]">
               <div
-                className="flex items-center gap-3 rounded-lg px-2"
-                style={{ height: 34, background: hover === i ? "#1c1c1f" : "#121214" }}
+                className="flex items-center gap-3 rounded-[9px] px-2"
+                style={{ height: 34, background: hover === i ? "rgb(255 255 255 / 0.10)" : "rgb(255 255 255 / 0.06)" }}
               >
                 <span
                   className={`flex items-center justify-center rounded-md text-[11.5px] leading-none font-medium ${MONO}`}
-                  style={{ width: 28, height: 22, background: "#262628", color: T.textSecondary }}
+                  style={{ width: 28, height: 22, background: "rgb(255 255 255 / 0.08)", color: T.textSecondary }}
                 >
-                  <span className="font-system">⌃</span>
-                  {i + 1}
+                  ^{i + 1}
                 </span>
                 <span className="text-[13.5px] leading-none" style={{ color: T.textPrimary }}>
                   {label}
@@ -435,22 +561,15 @@ export function QuestionBody({ hover = -1 }: { hover?: number }) {
   );
 }
 
-const MdH = ({ children }: { children: ReactNode }) => (
-  <div className="text-[13px] leading-[21px] font-semibold" style={{ color: T.textPrimary }}>
-    {children}
-  </div>
-);
-const MdCode = ({ children }: { children: ReactNode }) => (
-  <code className={`rounded-[3px] bg-white/[0.08] px-[3px] text-[12.5px] ${MONO}`}>{children}</code>
-);
-const MdLi = ({ mark, children }: { mark: string; children: ReactNode }) => (
-  <div className="flex gap-[7px] pl-[7px] text-[13px] leading-[19px]" style={{ color: T.rowText }}>
-    <span className="w-[14px] shrink-0 text-right" style={{ color: T.textSecondary }}>
-      {mark}
-    </span>
-    <span>{children}</span>
-  </div>
-);
+const PLAN = `# Fix the auth bug
+## Context
+Token validation skips the **expiry** check, so stale tokens still pass.
+## Steps
+1. In \`src/auth/middleware.ts\`, reject missing tokens with \`AuthError\`.
+2. Verify with \`jwt.verify(token, SECRET, { maxAge: '1h' })\`.
+3. Add tests for missing, expired and valid tokens.
+## Verification
+- \`npm test\` passes (8 tests).`;
 
 /** "Plan ready": the plan as markdown, Keep planning and Approve plan. */
 export function PlanBody() {
@@ -462,36 +581,16 @@ export function PlanBody() {
           Plan ready
         </span>
       </Header>
-      <div className="px-[18px] pb-[14px]">
+      <div className="px-[18px] pt-1 pb-[14px]">
         <div
-          className="rounded-xl px-[14px] pt-[11px] pb-[10px]"
-          style={{ background: "#131315", boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.08)" }}
+          className="rounded-[10px] px-[14px] py-3"
+          style={{ background: T.codeBox, boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.06)" }}
         >
-          <MdH>Fix the auth bug</MdH>
-          <MdH>Context</MdH>
-          <p className="text-[13px] leading-[19px]" style={{ color: T.rowText }}>
-            Token validation skips the{" "}
-            <b className="font-semibold" style={{ color: T.textPrimary }}>
-              expiry
-            </b>{" "}
-            check, so stale tokens still pass.
-          </p>
-          <MdH>Steps</MdH>
-          <MdLi mark="1.">
-            In <MdCode>src/auth/middleware.ts</MdCode>, reject missing tokens with <MdCode>AuthError</MdCode>.
-          </MdLi>
-          <MdLi mark="2.">
-            Verify with <MdCode>{"jwt.verify(token, SECRET, { maxAge: '1h' })"}</MdCode>.
-          </MdLi>
-          <MdLi mark="3.">Add tests for missing, expired and valid tokens.</MdLi>
-          <MdH>Verification</MdH>
-          <MdLi mark="•">
-            <MdCode>npm test</MdCode> passes (8 tests).
-          </MdLi>
+          <Markdown md={PLAN} />
         </div>
         <div className="mt-[10px] flex gap-[10px]">
-          <ActionButton label="Keep planning" hint="⌃N" />
-          <ActionButton label="Approve plan" hint="⌃Y" primary />
+          <ActionButton label="Keep planning" hint="^N" />
+          <ActionButton label="Approve plan" hint="^Y" primary />
         </div>
       </div>
     </div>
@@ -501,112 +600,110 @@ export function PlanBody() {
 function TimeChip({ children }: { children: ReactNode }) {
   return (
     <span
-      className="inline-flex items-center rounded-[5px] px-1.5 text-[12px] leading-none font-medium"
-      style={{ height: 20, color: T.usageReset, background: "#242426" }}
+      className="inline-flex items-center rounded-[4px] px-[5.5px] text-[9.5px] leading-none font-medium tabular-nums"
+      style={{ height: 15, color: T.timeChipText, background: T.timeChipFill }}
     >
       {children}
     </span>
   );
 }
 
-function KeyHint({ keys, label, mono }: { keys: ReactNode; label: string; mono?: boolean }) {
+function KeyHint({ keys, label }: { keys: ReactNode; label: string }) {
   return (
-    <span className="inline-flex items-center gap-[7px]">
+    <span className="inline-flex items-center gap-[5px]">
       <span
-        className={`inline-flex items-center justify-center rounded-[5px] px-[7px] text-[11.5px] leading-none font-bold ${mono ? MONO : ""}`}
-        style={{ height: 22, color: T.chipText, background: T.chip, minWidth: 28 }}
+        className={`inline-flex items-center justify-center rounded-[4px] px-[5px] text-[10.5px] leading-none font-semibold ${MONO}`}
+        style={{ height: 17, color: T.chipText, background: T.chip }}
       >
         {keys}
       </span>
-      <span className="text-[13px] leading-none" style={{ color: T.textSecondary }}>
+      <span className="text-[11px] leading-none" style={{ color: T.textSecondary }}>
         {label}
       </span>
     </span>
   );
 }
 
-/** The ⌃G session switcher: usage, the current session, two more, and the key hints. `at` is the highlighted row. */
+const RING = "inset 0 0 0 1.5px " + T.coral;
+
+/**
+ * The ⌃G session switcher (SessionListView): the usage header, the current session as a card, two more
+ * as 38pt rows, and the key hints. `at` is the highlighted one: the card or a row. The highlight is a coral
+ * ring that slides between the rows (and fades in on the card), so only transform and opacity move.
+ */
 export function SwitcherBody({ at = 1 }: { at?: 0 | 1 | 2 }) {
-  const ring = "0 0 0 1.5px " + T.claudeChipText;
   return (
     <div className="relative">
       <UsageHeader />
-      {/* The current session, as a card. */}
-      <div
-        className="absolute flex items-center gap-[14px] rounded-[14px] px-[16px]"
-        style={{
-          left: 12,
-          right: 12,
-          top: 42 - ROW.top,
-          height: 75,
-          background: "#1d1d1f",
-          boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.1)",
-        }}
-      >
-        <div className="flex items-center gap-[5px]" style={{ width: 36 }}>
-          <Clawd mood="writing" pixel={2.8} />
-          <Glyph mood="writing" pixel={2.8} />
+      <div className="flex flex-col px-3 pt-2 pb-1.5">
+        {/* The current session, as a card: 12 padding, text 16 + 3 + 15 + 3 + 15. */}
+        <div
+          className="relative mb-2 rounded-xl"
+          style={{ background: T.card, boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.07)" }}
+        >
+          <div className="flex items-center gap-[14px] px-[14px] py-3">
+            <div className="flex items-center gap-[5px]" style={{ width: 34 }}>
+              <Clawd mood="writing" pixel={2.8} />
+              <Glyph mood="writing" pixel={2.8} />
+            </div>
+            <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
+              <span className="text-[13px] leading-4 font-semibold" style={{ color: T.textPrimary }}>
+                api · fix auth bug
+              </span>
+              <span className="text-[12px] leading-[15px]" style={{ color: T.textSecondary }}>
+                You: fix the auth bug in middleware
+              </span>
+              <span className="text-[12px] leading-[15px]" style={{ color: T.blue }}>
+                Writing middleware.ts
+              </span>
+            </div>
+          </div>
+          <div className="absolute top-3 right-2.5 flex items-center gap-2">
+            <ClaudeChip />
+            <span className="flex size-6 items-center justify-center" style={{ color: T.textSecondary }}>
+              <Archive size={13} strokeWidth={1.7} />
+            </span>
+          </div>
+          <span
+            aria-hidden="true"
+            className="absolute inset-0 rounded-xl"
+            style={{ boxShadow: RING, opacity: at === 0 ? 1 : 0, transition: "opacity 220ms ease-out" }}
+          />
         </div>
-        <div className="flex min-w-0 flex-1 flex-col gap-[5px] leading-none">
-          <span className="text-[14px] font-semibold" style={{ color: T.textPrimary }}>
-            api · fix auth bug
-          </span>
-          <span className="text-[13px]" style={{ color: T.textSecondary }}>
-            You: fix the auth bug in middleware
-          </span>
-          <span className="text-[13px]" style={{ color: "#2f81f7" }}>
-            Writing middleware.ts
-          </span>
-        </div>
-        <div className="flex items-start gap-[14px] self-start pt-[17px]">
-          <ClaudeChip />
-          <Archive size={15} strokeWidth={1.8} style={{ color: T.textSecondary }} />
-        </div>
-        <span
-          aria-hidden="true"
-          className="absolute inset-0 rounded-[14px]"
-          style={{
-            boxShadow: ring,
-            opacity: at === 0 ? 1 : 0,
-            transition: "opacity 220ms ease-out",
-          }}
-        />
+        <SwitcherRow mood="working" title="backend server" time="1h" lit={at === 1} />
+        <SwitcherRow mood="done" title="db · optimize queries" time="5h" lit={at === 2} />
       </div>
-      <SwitcherRow top={126 - ROW.top} mood="working" title="backend server" time="1h" lit={at === 1} />
-      <SwitcherRow top={164.5 - ROW.top} mood="done" title="db · optimize queries" time="5h" lit={at === 2} />
-      {/* The highlight: one outline that slides between the two rows. */}
+      {/* The highlight: one ring that slides between the two rows. */}
       <span
         aria-hidden="true"
-        className="absolute rounded-xl"
+        className="absolute rounded-[10px]"
         style={{
           left: 12,
           right: 12,
-          top: 126 - ROW.top,
-          height: 37,
-          boxShadow: ring,
-          opacity: at === 0 ? 0 : 1,
-          transform: `translateY(${at === 0 ? -8 : at === 1 ? 0 : 38.5}px)`,
+          top: 33.5 + 8 + 76 + 8,
+          height: 38,
+          boxShadow: RING,
+          opacity: at === 0 ? 0 : 0.9,
+          transform: `translateY(${at === 0 ? -8 : at === 1 ? 0 : 38}px)`,
           transition: "transform 340ms cubic-bezier(0.34, 1.3, 0.5, 1), opacity 200ms ease-out",
         }}
       />
-      <div className="absolute inset-x-0 flex justify-center gap-[15px]" style={{ top: 205 - ROW.top }}>
+      <div className="flex justify-center gap-[14px] pb-[10px]">
         <KeyHint keys="↑↓" label="choose" />
         <KeyHint keys="↩" label="jump" />
-        <KeyHint keys="⌃G" label="next" />
-        <KeyHint keys="esc" label="close" mono />
+        <KeyHint keys="^G" label="next" />
+        <KeyHint keys="esc" label="close" />
       </div>
     </div>
   );
 }
 
 function SwitcherRow({
-  top,
   mood,
   title,
   time,
   lit,
 }: {
-  top: number;
   mood: "working" | "done";
   title: string;
   time: string;
@@ -614,22 +711,19 @@ function SwitcherRow({
 }) {
   return (
     <div
-      className="absolute flex items-center gap-3 rounded-xl px-[14px]"
-      style={{
-        left: 12,
-        right: 12,
-        top,
-        height: 37,
-        background: lit ? "#161617" : "transparent",
-        transition: "background-color 200ms ease-out",
-      }}
+      className="flex items-center gap-2 rounded-[10px] px-2"
+      style={{ height: 38, background: lit ? "rgb(255 255 255 / 0.08)" : "transparent" }}
     >
-      <Clawd mood={mood} pixel={1.9} />
-      <span className="flex-1 text-[14.5px] leading-none font-medium" style={{ color: "#e6e6e9" }}>
+      <span className="flex w-[14px] justify-center">
+        <Clawd mood={mood} pixel={1.6} />
+      </span>
+      <span className="flex-1 text-[13px] leading-none font-medium" style={{ color: T.rowText }}>
         {title}
       </span>
-      <ClaudeChip />
-      <TimeChip>{time}</TimeChip>
+      <span className="flex items-center gap-1.5">
+        <ClaudeChip />
+        <TimeChip>{time}</TimeChip>
+      </span>
     </div>
   );
 }
