@@ -24,6 +24,7 @@ function KeyCap({
       className={cx(
         "flex size-16 items-center justify-center rounded-2xl border border-white/10 bg-gradient-to-b from-[#202026] to-[#15151a] font-mono text-2xl font-medium text-ink shadow-[0_6px_0_#0a0a0d,0_10px_18px_-4px_rgba(0,0,0,0.6)] sm:size-[72px] sm:text-3xl",
         late ? "animate-keypress-late" : "animate-keypress",
+        children === "⌃" && "font-system",
       )}
     >
       {children}

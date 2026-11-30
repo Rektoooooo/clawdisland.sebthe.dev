@@ -3,6 +3,7 @@ import { Archive, BellOff, Camera, Coffee, Droplets, Feather, Gauge, Volume2 } f
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
 import { SectionHeader } from "../components/typography";
+import { SoundButtons } from "../components/SoundButtons";
 
 type Detail = { icon: LucideIcon; title: string; text: string; slot?: string };
 
@@ -68,8 +69,11 @@ export function Details() {
                     </span>
                     <h3 className="font-display text-base font-medium text-ink">{d.title}</h3>
                     <p className="mt-1.5 text-sm leading-6 text-muted-foreground">{d.text}</p>
-                    {/* TODO(worker 2): the 8-bit sounds card gets its play buttons here. */}
-                    {d.slot && <div data-todo={d.slot} className="mt-auto pt-4 empty:hidden" />}
+                    {d.slot === "sounds" && (
+                      <div className="mt-auto pt-4">
+                        <SoundButtons />
+                      </div>
+                    )}
                   </div>
                 </Reveal>
               </li>

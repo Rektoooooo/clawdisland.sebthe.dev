@@ -1,48 +1,61 @@
+import { useLayoutEffect, useRef, useState } from "react";
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
 import { SectionHeader } from "../components/typography";
-import { Shot, type ShotName } from "../components/Shot";
 import { MenuBar } from "../components/Wallpaper";
+import { StaticPill } from "../illustrations/island/Island";
+import type { IslandState } from "../illustrations/island/metrics";
 
-const STATES: { shot: ShotName; label: string; dot: string; alt: string; span: string }[] = [
+type PillState = Exclude<IslandState, { kind: "permission" | "completion" }>;
+
+const STATES: { state: PillState; label: string; dot: string; alt: string }[] = [
   {
-    shot: "collapsed-working",
+    state: { kind: "compact", mood: "writing", text: "Writing", bell: 1, sessions: 2 },
     label: "Working",
     dot: "bg-led-blue",
     alt: "The pill while Claude is writing, with one finished turn waiting",
-    span: "lg:col-span-2",
   },
   {
-    shot: "collapsed-question",
+    state: { kind: "compact", mood: "asking", text: "Question", bell: 2, sessions: 2 },
     label: "Needs you",
     dot: "bg-led-orange",
     alt: "The pill when Claude needs a permission or an answer",
-    span: "lg:col-span-2",
   },
   {
-    shot: "collapsed-nextstep",
+    state: { kind: "compact", mood: "asking", text: "Your call", bell: 2, sessions: 0 },
     label: "Your call",
     dot: "bg-led-orange",
     alt: "The pill when a next step is waiting for your choice",
-    span: "lg:col-span-2",
   },
   {
-    shot: "collapsed-done",
+    state: { kind: "compact", mood: "done", text: "Done", bell: 2, sessions: 0 },
     label: "Done",
     dot: "bg-led-green",
     alt: "The pill with a bell for a finished turn you haven't seen",
-    span: "lg:col-span-3",
   },
-  {
-    shot: "collapsed-idle",
-    label: "Sleeping",
-    dot: "bg-led-sleep",
-    alt: "The pill when no session is running",
-    span: "lg:col-span-3",
-  },
+  { state: { kind: "idle" }, label: "Sleeping", dot: "bg-led-sleep", alt: "The pill when no session is running" },
 ];
 
+/** The widest pill is 336pt; shown at up to 1.4x, and scaled down to fit narrow screens. */
+const WIDEST = 336;
+
+function useWidth<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [w, setW] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    setW(el.getBoundingClientRect().width);
+    const ro = new ResizeObserver(([e]) => setW(e.contentRect.width));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
+
 export function Pill() {
+  const [ref, width] = useWidth<HTMLUListElement>();
+  const scale = width ? Math.min(1.4, width / WIDEST) : 1.4;
   return (
     <Section id="pill">
       <Rail pad="none">
@@ -58,22 +71,20 @@ export function Pill() {
             <div className="relative overflow-hidden rounded-3xl border border-white/8 wallpaper shadow-[0_30px_60px_-30px_rgba(0,0,0,0.85)]">
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 dot-grid" />
               <MenuBar />
-              <div className="relative scrollbar-none snap-x snap-mandatory overflow-x-auto lg:overflow-visible">
-                <ul className="flex gap-8 px-6 pt-10 pb-10 lg:grid lg:grid-cols-6 lg:gap-x-6 lg:gap-y-14 lg:px-12 lg:pt-14 lg:pb-14">
-                  {STATES.map((s) => (
-                    <li
-                      key={s.label}
-                      className={cx("flex shrink-0 snap-center flex-col items-center gap-4 max-lg:w-[21rem]", s.span)}
-                    >
-                      <Shot name={s.shot} alt={s.alt} className="drop-shadow-[0_10px_24px_rgba(0,0,0,0.5)]" />
-                      <p className="flex items-center gap-2 text-sm font-medium text-ink/90">
-                        <span aria-hidden="true" className={cx("size-2 rounded-full", s.dot)} />
-                        {s.label}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+              <ul
+                ref={ref}
+                className="relative mx-auto flex max-w-xl flex-col items-center gap-9 px-6 pt-12 pb-12 md:gap-11 md:pt-16 md:pb-16"
+              >
+                {STATES.map((s) => (
+                  <li key={s.label} className="flex flex-col items-center gap-4" aria-label={s.alt}>
+                    <StaticPill state={s.state} scale={scale} />
+                    <p className="flex items-center gap-2 text-sm font-medium text-ink/90">
+                      <span aria-hidden="true" className={cx("size-2 rounded-full", s.dot)} />
+                      {s.label}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </div>
           </Reveal>
         </div>

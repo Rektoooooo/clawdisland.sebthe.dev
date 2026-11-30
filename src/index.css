@@ -9,6 +9,10 @@
   --font-display: "Geist Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* The system font, for what Geist lacks (modifier symbols) and for the island mocks, which look like the app. */
+  --font-system: -apple-system, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif;
+  --font-system-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+
   --color-background: #07070a;
   --color-surface: #0e0e11;
   --color-surface-2: #141418;
@@ -161,4 +165,72 @@
     radial-gradient(60% 60% at 50% 0%, rgb(217 119 87 / 0.26), transparent 72%),
     radial-gradient(80% 90% at 100% 100%, rgb(70 82 190 / 0.3), transparent 70%),
     linear-gradient(170deg, #15122a 0%, #0d0d16 70%);
+}
+
+/* Island text: a status pushes up and fades in; a new bell pops. */
+@keyframes island-push {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes island-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes press-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.3);
+  }
+}
+@keyframes caret {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+.island-push {
+  display: inline-block;
+  animation: island-push 250ms var(--ease-out-soft) both;
+}
+.island-pop {
+  animation: island-pop 220ms var(--ease-out-soft) both;
+}
+.press-ring {
+  animation: press-ring 520ms var(--ease-out-soft) both;
+}
+.caret {
+  animation: caret 1s steps(1) infinite;
+}
+
+/* The active answer tab's hairline fills over the 4.5s until the next one takes over. */
+@keyframes answer-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.answer-progress {
+  animation: answer-progress 4.5s linear both;
 }

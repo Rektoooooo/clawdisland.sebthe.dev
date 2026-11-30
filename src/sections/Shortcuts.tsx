@@ -1,6 +1,6 @@
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
-import { Kbd, SectionHeader } from "../components/typography";
+import { Kbd, SectionHeader, Sym } from "../components/typography";
 
 type Row = { keys: string[]; label: string };
 
@@ -58,7 +58,7 @@ export function Shortcuts() {
               ))}
             </ul>
             <p className="mt-6 text-sm text-muted-foreground">
-              Prefer <span className="text-ink/80">⌘</span>? Switch the modifier in Settings › Shortcuts.
+              Prefer <Sym className="text-ink/80">⌘</Sym>? Switch the modifier in Settings › Shortcuts.
             </p>
           </Reveal>
         </div>

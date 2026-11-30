@@ -1,5 +1,24 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cx } from "./layout";
+
+/**
+ * Geist and Geist Mono have no glyph for the modifier symbols (⌃ ⌘ ⌥ ⇧ ↩), so the browser would pick
+ * an arbitrary fallback (or show ^). They are always set in the system font, which has them.
+ */
+const SYMBOLS = /([⌃⌘⌥⇧↩⎋⌫⇥↑↓←→])/g;
+const SYMBOL_ONLY = /^[⌃⌘⌥⇧↩⎋⌫⇥↑↓←→]+$/;
+
+export function Sym({ children, className }: { children: ReactNode; className?: string }) {
+  return <span className={cx("font-system", className)}>{children}</span>;
+}
+
+/** Wraps the modifier symbols in a string in `Sym`; anything else passes through. */
+export function symbolize(content: ReactNode): ReactNode {
+  if (typeof content !== "string") return content;
+  return content
+    .split(SYMBOLS)
+    .map((part, i) => (SYMBOL_ONLY.test(part) ? <Sym key={i}>{part}</Sym> : <Fragment key={i}>{part}</Fragment>));
+}
 
 export function ChevronRight({ className }: { className?: string }) {
   return (
@@ -72,7 +91,7 @@ export function H3({ className, children }: { className?: string; children: Reac
 }
 
 export function Lead({ className, children }: { className?: string; children: ReactNode }) {
-  return <p className={cx("text-base text-muted-foreground xl:text-lg", className)}>{children}</p>;
+  return <p className={cx("text-base text-muted-foreground xl:text-lg", className)}>{symbolize(children)}</p>;
 }
 
 /** Eyebrow, H2 and Lead as one block. */
@@ -115,6 +134,7 @@ export function Kbd({ children, className }: { children: ReactNode; className?: 
     <kbd
       className={cx(
         "inline-flex h-6 min-w-6 items-center justify-center rounded-md border border-white/10 bg-surface-2 px-1.5 font-mono text-xs font-medium text-ink/85 shadow-[0_1px_0_rgba(255,255,255,0.05)_inset,0_1px_0_rgba(0,0,0,0.6)]",
+        typeof children === "string" && SYMBOL_ONLY.test(children) && "font-system",
         className,
       )}
     >
