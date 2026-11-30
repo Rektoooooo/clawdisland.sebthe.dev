@@ -115,8 +115,8 @@ export const TIMELINE: [number, Patch][] = [
   ],
   [L + 9300, { island: { kind: "completion" } }],
   [L + 13300, { island: compact("done", "Done", 1, 1) }],
-  [L + 14500, { island: compact("done", "Done", 0, 0) }],
-  // Quiet again; the terminal clears for the next prompt.
+  // Quiet again, in one move: both wings fold in together (clearing the bell first shrank only the
+  // right side, then the left a beat later). The terminal clears for the next prompt.
   [L + 15300, { island: { kind: "idle" }, caption: { text: "Asleep until the next prompt", tone: "gray" } }],
   [L + 17000, { term: 0, typed: 0 }],
 ];
