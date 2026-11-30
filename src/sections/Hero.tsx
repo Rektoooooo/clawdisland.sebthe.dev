@@ -27,14 +27,15 @@ export function Hero() {
             style={{ animationDelay: "160ms" }}
             className="max-w-5xl animate-fade-up font-display text-[2.9rem] leading-[1.02] font-[450] tracking-[-0.045em] text-ink sm:text-6xl md:text-7xl lg:text-[4.5rem] xl:text-[5rem]"
           >
-            Claude Code, live in your Dynamic Island.
+            A Dynamic Island for Claude Code.
           </h1>
           <p
             style={{ animationDelay: "240ms" }}
             className="mt-5 max-w-2xl animate-fade-up text-base text-muted-foreground md:mt-6 md:text-xl md:leading-8"
           >
             It sits around your MacBook's camera. Watch your sessions work, answer what they ask, and get back to them
-            in one move. Built-in keep-awake lets a long task finish with the lid closed.
+            in one move. Built-in <span className="whitespace-nowrap">keep-awake</span> lets a long task finish with the
+            lid closed.
           </p>
           <div style={{ animationDelay: "320ms" }} className="mt-7 w-full animate-fade-up">
             <Actions center />
