@@ -24,14 +24,24 @@ function frozenFromUrl(): { chapter: number; step: number } | null {
 }
 
 /**
+ * The stage changes at most this often: each change gets time to land (the island's spring, the
+ * caption's swap, a terminal line) before the next starts. A quick scroll skips straight to where it
+ * stops instead of flicking through every step on the way.
+ */
+const DWELL_MS = 650;
+
+type At = { chapter: number; step: number };
+
+/**
  * "One island. Every moment.": five chapters beside a pinned MacBook (on a phone, the screen pins to the
  * top and the chapters scroll beneath it). The island's state follows the scroll: each chapter is split
- * into steps at even thresholds of its own progress, and the island springs from one to the next.
+ * into steps at even thresholds of its own progress, and the island springs from one to the next, paced
+ * by `DWELL_MS`.
  */
 export function Story() {
   const frozen = useRef(frozenFromUrl()).current;
   const reduced = usePrefersReducedMotion();
-  const [at, setAt] = useState(frozen ?? { chapter: 0, step: 0 });
+  const [at, setAt] = useState<At>(frozen ?? { chapter: 0, step: 0 });
   const [bounce, setBounce] = useState(0);
   const [onScreen, setOnScreen] = useState(false);
 
@@ -39,12 +49,31 @@ export function Story() {
   const stickyRef = useRef<HTMLDivElement>(null);
   const chapterRefs = useRef<(HTMLElement | null)[]>([]);
   const fillRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  /** What the stage shows, and where the scroll wants it. */
   const atRef = useRef(at);
+  const targetRef = useRef(at);
 
   // The scroll: which chapter holds the reading line, and how far through it we are.
   useEffect(() => {
     if (frozen) return;
     let raf = 0;
+    let timer = 0;
+    let changedAt = -Infinity;
+    // Shows the latest target, at once if the stage has been still for `DWELL_MS`, else when it has.
+    const show = () => {
+      timer = 0;
+      const next = targetRef.current;
+      const cur = atRef.current;
+      if (next.chapter === cur.chapter && next.step === cur.step) return;
+      const wait = changedAt + DWELL_MS - performance.now();
+      if (wait > 0) {
+        timer = window.setTimeout(show, wait);
+        return;
+      }
+      changedAt = performance.now();
+      atRef.current = next;
+      setAt(next);
+    };
     const update = () => {
       raf = 0;
       const vh = window.innerHeight;
@@ -65,13 +94,14 @@ export function Story() {
       });
       const n = CHAPTERS[chapter].steps.length;
       const step = Math.min(n - 1, Math.floor(p * n));
+      // The bars follow the scroll itself, every frame.
       fillRefs.current.forEach((el, i) => {
         if (el) el.style.transform = `scaleX(${i < chapter ? 1 : i === chapter ? p : 0})`;
       });
-      const prev = atRef.current;
+      const prev = targetRef.current;
       if (prev.chapter !== chapter || prev.step !== step) {
-        atRef.current = { chapter, step };
-        setAt({ chapter, step });
+        targetRef.current = { chapter, step };
+        if (!timer) show();
       }
     };
     const onScroll = () => {
@@ -84,6 +114,7 @@ export function Story() {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
       cancelAnimationFrame(raf);
+      window.clearTimeout(timer);
     };
   }, [frozen]);
 
@@ -175,7 +206,10 @@ export function Story() {
                                 fillRefs.current[i] = el;
                               }}
                               className="block h-full origin-left bg-ink/80"
-                              style={{ transform: `scaleX(${i < at.chapter ? 1 : i === at.chapter ? 0.5 : 0})` }}
+                              // Set once: after that the scroll writes it (a re-render must not reset it).
+                              style={{
+                                transform: `scaleX(${frozen ? (i < frozen.chapter ? 1 : i === frozen.chapter ? 0.5 : 0) : 0})`,
+                              }}
                             />
                           </span>
                         </a>
