@@ -42,6 +42,8 @@ export function Story() {
   const frozen = useRef(frozenFromUrl()).current;
   const reduced = usePrefersReducedMotion();
   const [at, setAt] = useState<At>(frozen ?? { chapter: 0, step: 0 });
+  /** The chapter under the reading line, at once: the text you read lights up without waiting for the stage. */
+  const [reading, setReading] = useState(at.chapter);
   const [bounce, setBounce] = useState(0);
   const [onScreen, setOnScreen] = useState(false);
 
@@ -101,6 +103,7 @@ export function Story() {
       const prev = targetRef.current;
       if (prev.chapter !== chapter || prev.step !== step) {
         targetRef.current = { chapter, step };
+        if (prev.chapter !== chapter) setReading(chapter);
         if (!timer) show();
       }
     };
@@ -197,7 +200,7 @@ export function Story() {
                         <a
                           href={`#story-ch-${i + 1}`}
                           aria-label={`Chapter ${i + 1}: ${c.title}`}
-                          aria-current={i === at.chapter ? "step" : undefined}
+                          aria-current={i === reading ? "step" : undefined}
                           className="block py-2"
                         >
                           <span className="block h-[3px] overflow-hidden rounded-full bg-white/12">
@@ -234,7 +237,7 @@ export function Story() {
                 <div
                   className={cx(
                     "max-w-md transition-opacity duration-500 ease-out",
-                    i === at.chapter ? "opacity-100" : "opacity-30",
+                    i === reading ? "opacity-100" : "opacity-30",
                   )}
                 >
                   <p className="mb-4 font-mono text-xs tracking-wide text-brand-content tabular-nums">
