@@ -28,7 +28,7 @@ export function StayAwakeTile() {
   return (
     <Tile
       title="Built-in keep-awake"
-      text="StayAwake, part of the island. Opt-in, it keeps your Mac awake, lid closed too, while Claude works."
+      text="StayAwake, part of the island. Opt in and it keeps your Mac awake, lid closed too, while Claude works."
       stage={
         <Stage tint="green" stageRef={ref}>
           <Panel scale={scale} width={290} top={24}>
