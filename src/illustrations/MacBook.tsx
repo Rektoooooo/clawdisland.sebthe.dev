@@ -27,7 +27,7 @@ export type StageLayout = {
 
 const LAYOUTS = {
   hero: { W: 1100, H: 520, S: 1.35, E: 648, fade: 0.22 },
-  story: { W: 720, H: 420, S: 1.1, E: 560, fade: 0.22 },
+  story: { W: 680, H: 370, S: 0.97, E: 648, fade: 0.2 },
   phone: { W: 560, H: 380, S: 1.08, E: 520, fade: 0.14 },
 } as const satisfies Record<string, StageLayout>;
 
@@ -50,15 +50,13 @@ function Menus({ level }: { level: number }) {
       className="absolute inset-x-0 top-0 flex h-[34px] items-center justify-between bg-[#0a0b1e]/35 px-5 font-system text-[13px] font-medium text-white/70 backdrop-blur-md"
     >
       <span className="flex items-center gap-[22px]">
-        <svg viewBox="0 0 24 24" className="size-[15px] fill-white/85" aria-hidden="true">
-          <path d="M16.4 12.7c0-2.5 2-3.6 2.1-3.7-1.2-1.7-3-1.9-3.6-2-1.5-.2-3 .9-3.8.9s-2-.9-3.3-.9c-1.7 0-3.2 1-4.1 2.5-1.7 3-.4 7.5 1.3 10 .8 1.2 1.8 2.5 3.1 2.5 1.2 0 1.7-.8 3.2-.8s1.9.8 3.2.8c1.3 0 2.2-1.2 3-2.4.9-1.4 1.3-2.7 1.3-2.8-.1 0-2.4-.9-2.4-3.9zM14 5.4c.7-.8 1.1-1.9 1-3-1 0-2.1.7-2.8 1.5-.6.7-1.2 1.9-1 3 1.1.1 2.100-.5 2.800-1.500z" />
-        </svg>
         {level >= 1 && <b className="font-semibold text-white/90">Terminal</b>}
         {level >= 2 && (
           <>
             <span>Shell</span>
             <span>Edit</span>
             <span>View</span>
+            <span>Window</span>
           </>
         )}
       </span>

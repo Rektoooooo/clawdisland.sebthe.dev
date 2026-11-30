@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Rail, Section, cx } from "../components/layout";
+import { cx } from "../components/layout";
 import { Eyebrow, H2, symbolize } from "../components/typography";
 import { Island } from "../illustrations/island/Island";
 import { MacBook, type StageGeometry } from "../illustrations/MacBook";
@@ -107,21 +107,21 @@ export function Story() {
   const glow = glowOf(step.island);
 
   return (
-    <Section id="story" className="overflow-x-clip">
-      <Rail pad="none">
-        <div className="px-5 pt-16 pb-10 sm:px-6 md:px-10 md:pt-24 md:pb-14 xl:px-12">
+    <section id="story" className="w-full overflow-x-clip border-b border-white/6">
+      <div className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-10">
+        <div className="pt-16 pb-10 md:pt-24 md:pb-14">
           <Eyebrow className="mb-3">Features</Eyebrow>
           <H2 className="max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] xl:text-[4rem] xl:leading-[1.03]">
             One island. Every moment.
           </H2>
         </div>
-        <div className="lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-x-10 xl:gap-x-16">
+        <div className="lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-x-8 xl:gap-x-12">
           {/* The screen. On a phone it pins to the top, on a solid band the chapters scroll beneath. */}
           <div
             ref={stickyRef}
-            className="sticky top-14 z-20 border-b border-white/6 bg-background px-3 pt-3 pb-2 sm:px-6 lg:static lg:z-auto lg:col-start-2 lg:row-start-1 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0 lg:pr-10 xl:pr-12"
+            className="sticky top-14 z-20 -mx-4 border-b border-white/6 bg-background px-3 pt-3 pb-2 sm:-mx-6 sm:px-6 lg:static lg:z-auto lg:col-start-2 lg:row-start-1 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0"
           >
-            <div id="story-stage" ref={stageRef} className="relative lg:sticky lg:top-[12vh] lg:pt-4">
+            <div id="story-stage" ref={stageRef} className="relative lg:sticky lg:top-[max(88px,calc(50vh-235px))]">
               <MoodGlow
                 glow={glow}
                 className="absolute top-[-4rem] left-1/2 -z-10 h-[30rem] w-[44rem] max-w-[200%] -translate-x-1/2"
@@ -184,7 +184,7 @@ export function Story() {
                   chapterRefs.current[i] = el;
                 }}
                 aria-label={c.title}
-                className="flex min-h-[58vh] scroll-mt-40 items-center px-5 py-10 sm:px-6 md:px-10 lg:min-h-[90vh] lg:scroll-mt-0 xl:px-12"
+                className="flex min-h-[58vh] scroll-mt-40 items-center py-10 lg:min-h-[90vh] lg:scroll-mt-0 lg:pr-6"
               >
                 <div
                   className={cx(
@@ -206,7 +206,7 @@ export function Story() {
             ))}
           </div>
         </div>
-      </Rail>
-    </Section>
+      </div>
+    </section>
   );
 }

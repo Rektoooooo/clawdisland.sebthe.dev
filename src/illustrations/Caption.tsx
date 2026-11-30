@@ -18,7 +18,17 @@ export function Caption({ caption }: { caption: CaptionState | null }) {
             className="size-1.5 rounded-full"
             style={{ background: DOT[caption.tone], boxShadow: `0 0 10px ${DOT[caption.tone]}` }}
           />
-          {symbolize(caption.text)}
+          <span>
+            {caption.text.split(/(⌃\w)/).map((t, i) =>
+              i % 2 ? (
+                <span key={i} className="font-system">
+                  {t}
+                </span>
+              ) : (
+                symbolize(t)
+              ),
+            )}
+          </span>
         </span>
       )}
     </p>
