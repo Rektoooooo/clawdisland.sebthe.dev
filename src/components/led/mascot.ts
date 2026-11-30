@@ -1,5 +1,5 @@
 /**
- * A port of Sources/App/Mascot.swift: Clawd's 13 moods, his per-mood pose (`Clawd.pose`) and the small
+ * A port of Sources/App/Mascot.swift: Clawd's 16 moods, his per-mood pose (`Clawd.pose`) and the small
  * LED glyph beside him (`ClawdGlyph.levels`). Times are in seconds; levels are 0 (off), 0...1 (a lit
  * LED) or -1 (an eye, drawn dark).
  */
@@ -17,7 +17,10 @@ export type MoodId =
   | "limit"
   | "error"
   | "signIn"
-  | "agents";
+  | "agents"
+  | "compacting"
+  | "searching"
+  | "background";
 
 export type Mood = { id: MoodId; label: string; detail: string; color: string };
 
@@ -31,6 +34,7 @@ export const COLORS = {
   red: "#ff453a",
   limit: "#ffb340",
   agents: "#64d2ff",
+  background: "#5e5ce6",
 } as const;
 
 export const MOODS: Mood[] = [
@@ -47,6 +51,24 @@ export const MOODS: Mood[] = [
   { id: "error", label: "Error", detail: "API error · shakes, red “!”", color: COLORS.red },
   { id: "signIn", label: "Sign in", detail: "Signed out · lock", color: COLORS.orange },
   { id: "agents", label: "Agents", detail: "Subagents working · light blue, steady march", color: COLORS.agents },
+  {
+    id: "compacting",
+    label: "Compacting",
+    detail: "Context squeezed · squishes flat, springs back",
+    color: COLORS.blue,
+  },
+  {
+    id: "searching",
+    label: "Searching",
+    detail: "Reading, grepping, browsing · eyes look around, magnifier",
+    color: COLORS.blue,
+  },
+  {
+    id: "background",
+    label: "Background",
+    detail: "Background tasks · sits calmly, “>_” cursor",
+    color: COLORS.background,
+  },
 ];
 
 export const MOOD_BY_ID = Object.fromEntries(MOODS.map((m) => [m.id, m])) as Record<MoodId, Mood>;
@@ -59,7 +81,7 @@ export type Pose = { levels: number[][]; dx: number; dy: number; tilt: number };
 const frac = (v: number) => ((v % 1) + 1) % 1;
 
 export function clawdPose(mood: MoodId, t: number): Pose {
-  const rows = CLAWD_BASE.map((r) => r.split(""));
+  let rows = CLAWD_BASE.map((r) => r.split(""));
   let closed = false;
   let dx = 0;
   let dy = 0;
@@ -147,6 +169,44 @@ export function clawdPose(mood: MoodId, t: number): Pose {
       if (blink) closed = true;
       break;
     }
+    case "compacting": {
+      // Squeezed flat and slowly let go, 1.6s a round: a quick squish (the ears and the feet fold into
+      // the body, which spreads wide and short), a hold, then a spring back in two steps with a small
+      // rebound. The eyes stay on the body's top row throughout.
+      const c = cycle(1.6);
+      if (c < 0.08) dy = 0;
+      else if (c < 0.42) {
+        rows = [".......", ".......", "XEXXXEX", "XXXXXXX"].map((r) => r.split(""));
+        dy = 0.3;
+      } else if (c < 0.62) {
+        rows = [".......", "XEXXXEX", "XXXXXXX", ".XX.XX."].map((r) => r.split(""));
+        dy = 0.2;
+      } else if (c < 0.74) dy = -0.6;
+      if (blink) closed = true;
+      break;
+    }
+    case "searching": {
+      // A look every 0.9s: left, back to the middle, right, middle. The eyes move one cell and Clawd
+      // leans a little into it.
+      const look = Math.floor(t / 0.9) % 4;
+      if (look === 0) {
+        rows[1] = "EXXXEXX".split("");
+        tilt = -3;
+        dx = -0.4;
+      } else if (look === 2) {
+        rows[1] = "XXEXXXE".split("");
+        tilt = 3;
+        dx = 0.4;
+      }
+      if (blink) closed = true;
+      break;
+    }
+    case "background":
+      // Sits calmly: feet tucked under, a slow breath. Nothing hurries him.
+      rows[3] = ".XXXXX.".split("");
+      dy = 0.5 + Math.sin((2 * Math.PI * t) / 3.0) * 0.4;
+      if (blink) closed = true;
+      break;
   }
 
   const levels = rows.map((row) => row.map((ch) => (ch === "X" ? 1 : ch === "E" ? (closed ? 1 : -1) : 0)));
@@ -234,6 +294,49 @@ export function glyphLevels(mood: MoodId, t: number): number[][] | null {
         [0, 1, 1, 1, 0],
         [leaf(0), 0, leaf(1), 0, leaf(2)],
         [leaf(0), 0, leaf(1), 0, leaf(2)],
+      ];
+    }
+    case "compacting": {
+      // Two chevrons pressing in from the sides ("><"), in step with Clawd's squish (1.6s): dim while he
+      // is let go, bright, with a spark between them, while he is flat.
+      const c = cycle(1.6);
+      const press = c < 0.08 ? c / 0.08 : c < 0.42 ? 1 : c < 0.74 ? 1 - (c - 0.42) / 0.32 : 0;
+      const a = 0.3 + 0.7 * press;
+      const spark = press > 0.8 ? 1 : 0;
+      return [
+        [a, 0, 0, 0, a],
+        [0, a, spark, a, 0],
+        [0, a, spark, a, 0],
+        [a, 0, 0, 0, a],
+      ];
+    }
+    case "searching": {
+      // A magnifying glass; a glint moves around the lens with each look (0.9s).
+      const glint = Math.floor(t / 0.9) % 4;
+      const lens = [
+        [1, 1],
+        [1, 2],
+        [2, 2],
+        [2, 1],
+      ];
+      const rows = [
+        [0, 1, 1, 0, 0],
+        [1, 0, 0, 1, 0],
+        [1, 0, 0, 1, 0],
+        [0, 1, 1, 1, 0],
+        [0, 0, 0, 0, 1],
+      ];
+      rows[lens[glint][0]][lens[glint][1]] = 0.55;
+      return rows;
+    }
+    case "background": {
+      // ">_": the prompt stays lit and the cursor blinks once a second.
+      const cursor = Math.floor(t / 0.5) % 2 === 0 ? 1 : 0.1;
+      return [
+        [1, 0, 0, 0, 0],
+        [0, 1, 0, 0, 0],
+        [1, 0, 0, 0, 0],
+        [0, 0, cursor, cursor, cursor],
       ];
     }
   }

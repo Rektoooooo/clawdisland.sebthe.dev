@@ -27,6 +27,9 @@ const GLYPH_COLS: Partial<Record<MoodId, number>> = {
   error: 1,
   signIn: 3,
   agents: 5,
+  compacting: 5,
+  searching: 5,
+  background: 5,
 };
 export const glyphWidth = (mood: MoodId) => (GLYPH_COLS[mood] ?? 0) * 2.2;
 /** Clawd (7 × 2.3), the glyph and the status, 8pt apart; the Clean pill is Clawd alone. */
@@ -137,7 +140,7 @@ export function glowOf(s: IslandState): Glow {
     case "compact":
       return s.mood === "done"
         ? "green"
-        : s.mood === "thinking" || s.mood === "writing" || s.mood === "working" || s.mood === "agents"
+        : ["thinking", "writing", "working", "agents", "compacting", "searching", "background"].includes(s.mood)
           ? "blue"
           : "coral";
     case "permission":

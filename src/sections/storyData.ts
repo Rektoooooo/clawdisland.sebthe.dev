@@ -18,7 +18,7 @@ export type Step = {
 export type Chapter = { title: string; text: string; steps: Step[] };
 
 const compact = (
-  mood: "thinking" | "writing" | "working" | "done",
+  mood: "thinking" | "writing" | "working" | "searching" | "done",
   text: string,
   bell = 0,
   sessions = 1,
@@ -37,10 +37,10 @@ export const CHAPTERS: Chapter[] = [
     steps: [
       { term: 2, island: compact("thinking", "Thinking"), caption: { text: "Claude is thinking…", tone: "blue" } },
       { term: 4, island: compact("writing", "Writing"), caption: { text: "Writing middleware.ts", tone: "blue" } },
-      { term: 8, island: compact("working", "Searching"), caption: { text: "Searching the codebase", tone: "blue" } },
+      { term: 8, island: compact("searching", "Searching"), caption: { text: "Searching the codebase", tone: "blue" } },
       {
         term: 8,
-        island: compact("working", "Searching", 1, 2),
+        island: compact("searching", "Searching", 1, 2),
         caption: { text: "A second session finished: a bell waits for you", tone: "green" },
       },
     ],
