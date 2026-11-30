@@ -151,6 +151,7 @@ export function Island({
   highlight = 1,
   hover = -1,
   live = false,
+  centred = false,
   instant = false,
 }: {
   state: IslandState;
@@ -174,6 +175,12 @@ export function Island({
    * sleeping and compact islands follow it (the app's popups don't change).
    */
   live?: boolean;
+  /**
+   * Centres the island's visible box on `left + expandedW / 2 × scale` instead of the camera: the compact
+   * wings are lopsided (status left, count right), which looks off where no menu bar text balances it.
+   * The offset follows the shape spring every frame, so it re-centres as the island morphs.
+   */
+  centred?: boolean;
   /** Skips every animation (a frozen frame, reduced motion). */
   instant?: boolean;
 }) {
@@ -189,12 +196,18 @@ export function Island({
   const wingLRef = useRef<HTMLDivElement>(null);
   const wingRRef = useRef<HTMLDivElement>(null);
   const bounceRef = useRef<HTMLDivElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const centredRef = useRef(centred);
+  centredRef.current = centred;
+  const scaleRef = useRef(scale);
+  scaleRef.current = scale;
   const idleLRef = useRef<HTMLDivElement>(null);
   const idleRRef = useRef<HTMLDivElement>(null);
   const pillRef = useRef<HTMLDivElement>(null);
   const dotRef = useRef<HTMLSpanElement>(null);
   const eng = useRef<Engine | null>(null);
   const initial = useRef("");
+  const initialShift = useRef("");
   if (!eng.current) {
     eng.current = {
       shape: new ShapeSpring(target),
@@ -207,11 +220,16 @@ export function Island({
       prev: kind,
     };
     initial.current = insetOf(target, cx);
+    initialShift.current = centred ? `${((target.l - target.r) / 2) * scale}px 0` : "";
   }
 
   function write() {
     const e = eng.current!;
     const clip = insetOf(e.shape.rect, cxRef.current);
+    if (rootRef.current) {
+      const r = e.shape.rect;
+      rootRef.current.style.translate = centredRef.current ? `${((r.l - r.r) / 2) * scaleRef.current}px 0` : "";
+    }
     if (blackRef.current) blackRef.current.style.clipPath = clip;
     if (shadowRef.current) shadowRef.current.style.clipPath = clip;
     // A grown pill pushes the wings out (and a hair up: the row is taller and starts higher).
@@ -239,7 +257,14 @@ export function Island({
       pill.style.height = `${PILL.h + (P.rise + P.drop) * lv}px`;
     }
     if (dotRef.current) dotRef.current.style.opacity = String(Math.min(1, Math.max(0, (lv - 0.35) * 1.6)));
-    if (bounceRef.current) bounceRef.current.style.transform = `scale(${e.bounce.x})`;
+    if (bounceRef.current) {
+      bounceRef.current.style.transform = `scale(${e.bounce.x})`;
+      // A centred island bounces about the middle of what you see, so it stays centred while it pops.
+      if (centredRef.current) {
+        const r = e.shape.rect;
+        bounceRef.current.style.transformOrigin = `${cxRef.current + (r.r - r.l) / 2}px ${8.5 + 15.5}px`;
+      }
+    }
   }
 
   function frame(now: number) {
@@ -295,6 +320,8 @@ export function Island({
     return () => timers.forEach(window.clearTimeout);
   }, [signature, instant]);
 
+  useLayoutEffect(() => write(), [centred, scale]);
+
   // macOS's pill grows or shrinks: the wings move with the same spring as a resize.
   useLayoutEffect(() => {
     const e = eng.current!;
@@ -334,9 +361,17 @@ export function Island({
 
   return (
     <div
+      ref={rootRef}
       data-island
       className="pointer-events-none absolute top-0 font-system [-webkit-font-smoothing:auto]"
-      style={{ left, width: E, height: ROW.top + MAX_H, transform: `scale(${scale})`, transformOrigin: "0 0" }}
+      style={{
+        left,
+        width: E,
+        height: ROW.top + MAX_H,
+        transform: `scale(${scale})`,
+        transformOrigin: "0 0",
+        translate: initialShift.current || undefined,
+      }}
     >
       <div ref={bounceRef} className="absolute inset-0" style={{ transformOrigin: `${cx}px ${pillMid}px` }}>
         {/* Soft shadow under the shape, clipped by the same inset so it grows with it. */}

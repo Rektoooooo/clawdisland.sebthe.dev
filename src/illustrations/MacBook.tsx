@@ -28,9 +28,6 @@ const LAYOUTS = {
   hero: { W: 1100, H: 660, S: 1.35, E: 648, fade: 0.2 },
   story: { W: 680, H: 370, S: 0.97, E: 648, fade: 0.2 },
   phone: { W: 560, H: 380, S: 1.08, E: 520, fade: 0.14 },
-  /** The closing strip: just the top of the screen, large, and a long dissolve. The island is compact only. */
-  closing: { W: 1280, H: 236, S: 1.6, E: 648, fade: 0.52 },
-  closingPhone: { W: 372, H: 150, S: 1, E: 372, fade: 0.46 },
 } as const satisfies Record<string, StageLayout>;
 
 export type StageGeometry = {
@@ -158,7 +155,7 @@ export function MacBook({
   children,
   className = "",
 }: {
-  variant: "hero" | "story" | "closing";
+  variant: "hero" | "story";
   glow: Glow;
   /** Rises into place on load: opacity and translate, about a second, a soft ease. */
   rise?: boolean;
@@ -186,13 +183,9 @@ export function MacBook({
       ? screenW >= 740
         ? LAYOUTS.hero
         : LAYOUTS.phone
-      : variant === "closing"
-        ? screenW >= 640
-          ? LAYOUTS.closing
-          : LAYOUTS.closingPhone
-        : screenW >= 520
-          ? LAYOUTS.story
-          : LAYOUTS.phone;
+      : screenW >= 520
+        ? LAYOUTS.story
+        : LAYOUTS.phone;
   const k = Math.min(1, screenW / Math.max(layout.W, layout.E * layout.S + 16));
   const w = screenW / k;
   const screenH = layout.H * k;
@@ -203,7 +196,7 @@ export function MacBook({
   return (
     <div
       ref={ref}
-      className={`relative mx-auto w-full ${variant === "story" ? "max-w-[1100px]" : "max-w-[1240px]"} ${className}`}
+      className={`relative mx-auto w-full ${variant === "hero" ? "max-w-[1240px]" : "max-w-[1100px]"} ${className}`}
     >
       <div
         role="img"

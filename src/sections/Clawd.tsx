@@ -1,131 +1,244 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
-import { SectionHeader } from "../components/typography";
-import { Clawd as LedClawd, Glyph, MOODS, MOOD_BY_ID, SleepZ, ledNow, type Mood, type MoodId } from "../components/led";
+import { Eyebrow, H2, Lead } from "../components/typography";
+import { Clawd as LedClawd, MOODS, MOOD_BY_ID, type MoodId } from "../components/led";
+import { Island } from "../illustrations/island/Island";
+import { shapeOf, type IslandState } from "../illustrations/island/metrics";
+import { useOnScreen, usePrefersReducedMotion } from "../lib/motion";
 
-function useWide() {
-  const [wide, setWide] = useState(
-    () => typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches,
-  );
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 640px)");
-    const on = () => setWide(mq.matches);
-    mq.addEventListener("change", on);
-    return () => mq.removeEventListener("change", on);
-  }, []);
-  return wide;
-}
+/** The moods, grouped by what their colour means. */
+const GROUPS: { label: string; color: string; ids: MoodId[] }[] = [
+  { label: "Working", color: "#0a84ff", ids: ["thinking", "working", "writing"] },
+  { label: "Needs you", color: "#ff9f0a", ids: ["waiting", "asking", "planning", "signIn"] },
+  { label: "Done", color: "#30d158", ids: ["done"] },
+  { label: "Trouble", color: "#ff453a", ids: ["limit", "error"] },
+  { label: "Resting", color: "#9a9aa0", ids: ["sleeping", "idle"] },
+];
+const ORDER = GROUPS.flatMap((g) => g.ids);
 
-/** Clawd and his glyph for one mood (the sleeping Clawd has Zs instead). */
-function Face({ mood, pixel, bootAt }: { mood: Mood; pixel: number; bootAt?: number }) {
-  return (
-    <>
-      <LedClawd mood={mood.id} pixel={pixel} bootAt={bootAt} />
-      {mood.id === "sleeping" ? (
-        <SleepZ color={mood.color} pixel={pixel * 0.55} />
-      ) : (
-        <Glyph mood={mood.id} pixel={pixel} />
-      )}
-    </>
-  );
-}
-
-/** One big Clawd that follows the mood under the pointer (or focus), lighting up LED by LED as it changes. */
-function Featured({ id, bootAt, wide }: { id: MoodId; bootAt?: number; wide: boolean }) {
-  const mood = MOOD_BY_ID[id];
-  const pixel = wide ? 18 : 12;
-  return (
-    <div className="relative isolate flex min-h-[220px] flex-col items-center justify-center gap-6 overflow-hidden rounded-3xl border border-white/8 bg-surface px-6 py-10 text-center sm:min-h-[260px] md:flex-row md:justify-start md:gap-14 md:px-14 md:text-left">
-      {MOODS.map((m) => (
-        <div
-          key={m.id}
-          aria-hidden="true"
-          className="absolute inset-0 -z-10 transition-opacity duration-[600ms] ease-out"
-          style={{
-            opacity: m.id === id ? 1 : 0,
-            background: `radial-gradient(70% 90% at 22% 50%, color-mix(in oklab, ${m.color} 20%, transparent), transparent 72%)`,
-          }}
-        />
-      ))}
-      <div
-        className="flex h-[96px] shrink-0 items-center justify-center gap-6 md:h-[120px] md:w-[300px] md:gap-8"
-        aria-hidden="true"
-      >
-        <Face key={id} mood={mood} pixel={pixel} bootAt={bootAt} />
-      </div>
-      <div key={id} className="caption-in" aria-live="polite">
-        <p className="font-display text-3xl font-[450] tracking-[-0.03em] text-ink sm:text-4xl">{mood.label}</p>
-        <p className="mt-2 max-w-sm text-base text-muted-foreground">{mood.detail}</p>
-      </div>
-    </div>
-  );
-}
-
-function MoodTile({
+/**
+ * What the compact island says for each mood: IslandRootView's `compactStatus` (Models.swift) words, and
+ * the bell and session count the app shows (a waiting session rings and still counts as running; a
+ * finished one only rings; a failed one shows neither).
+ */
+const compact = (mood: MoodId, text: string, bell: number, sessions: number): IslandState => ({
+  kind: "compact",
   mood,
-  pixel,
+  text,
+  bell,
+  sessions,
+});
+const STATE: Record<MoodId, IslandState> = {
+  sleeping: { kind: "idle" },
+  idle: { kind: "idle" },
+  thinking: compact("thinking", "Thinking", 0, 1),
+  working: compact("working", "Running", 0, 1),
+  writing: compact("writing", "Writing", 0, 1),
+  waiting: compact("waiting", "Allow Edit", 1, 1),
+  asking: compact("asking", "Question", 1, 1),
+  planning: compact("planning", "Plan", 1, 1),
+  signIn: compact("signIn", "Sign in", 0, 0),
+  done: compact("done", "Done", 1, 0),
+  limit: compact("limit", "Limit", 0, 0),
+  error: compact("error", "Error", 0, 0),
+};
+
+/** `detail` reads "when · what Clawd does". */
+const split = (detail: string) => {
+  const [when, does] = detail.split(" · ");
+  return { when, does };
+};
+
+/** The widest the preview island gets, in points: sizes it to its panel. */
+const WIDEST = Math.max(
+  ...Object.values(STATE).map((s) => {
+    const r = shapeOf(s, 648);
+    return r.l + r.r;
+  }),
+);
+
+const CYCLE_MS = 2400;
+const RESUME_MS = 4500;
+const E = 648;
+
+function MoodRow({
+  id,
   active,
-  onSelect,
+  focusable,
+  onPick,
+  setRef,
 }: {
-  mood: Mood;
-  pixel: number;
+  id: MoodId;
   active: boolean;
-  onSelect: () => void;
+  focusable: boolean;
+  onPick: () => void;
+  setRef: (el: HTMLButtonElement | null) => void;
 }) {
+  const m = MOOD_BY_ID[id];
   return (
-    <li
-      tabIndex={0}
-      onPointerEnter={onSelect}
-      onFocus={onSelect}
-      onClick={onSelect}
-      className="relative flex flex-col overflow-hidden rounded-2xl border p-4 outline-offset-2 transition-colors duration-300 sm:p-5"
+    <button
+      ref={setRef}
+      type="button"
+      role="radio"
+      aria-checked={active}
+      tabIndex={focusable ? 0 : -1}
+      data-mood={id}
+      onPointerEnter={onPick}
+      onFocus={onPick}
+      onClick={onPick}
+      className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-left text-[14px] transition-colors duration-200 outline-none focus-visible:ring-2 focus-visible:ring-brand/70"
       style={{
-        background: `radial-gradient(120% 90% at 50% 0%, color-mix(in oklab, ${mood.color} ${active ? 18 : 12}%, transparent), transparent 70%), color-mix(in oklab, ${mood.color} 3%, #0e0e11)`,
-        borderColor: `color-mix(in oklab, ${mood.color} ${active ? 45 : 20}%, rgb(255 255 255 / 0.06))`,
+        background: active ? `color-mix(in oklab, ${m.color} 14%, transparent)` : "transparent",
+        boxShadow: active ? `inset 0 0 0 1px color-mix(in oklab, ${m.color} 38%, transparent)` : "none",
+        color: active ? "var(--color-ink)" : "rgb(242 242 247 / 0.62)",
       }}
     >
-      <div className="flex h-[92px] items-center justify-center gap-4 sm:gap-5" aria-hidden="true">
-        <Face mood={mood} pixel={pixel} />
-      </div>
-      <h3 className="mt-3 font-display text-[15px] font-medium text-ink">{mood.label}</h3>
-      <p className="mt-1 text-[13px] leading-5 text-muted-foreground">{mood.detail}</p>
-    </li>
+      <span className="flex w-[26px] shrink-0 justify-center" aria-hidden="true">
+        <LedClawd mood={id} pixel={3} />
+      </span>
+      {m.label}
+    </button>
   );
 }
 
 export function Clawd() {
-  const wide = useWide();
-  const pixel = wide ? 9 : 7;
-  const [id, setId] = useState<MoodId>("idle");
-  const [bootAt, setBootAt] = useState<number | undefined>(undefined);
-  const select = (next: MoodId) => {
-    if (next === id) return;
+  const reduced = usePrefersReducedMotion();
+  const [ref, on] = useOnScreen<HTMLDivElement>("0px");
+  const [id, setId] = useState<MoodId>("thinking");
+  const holdUntil = useRef(0);
+  const rows = useRef<Record<string, HTMLButtonElement | null>>({});
+  const panelRef = useRef<HTMLDivElement>(null);
+  const [panelW, setPanelW] = useState(560);
+
+  useEffect(() => {
+    const el = panelRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setPanelW(el.clientWidth));
+    setPanelW(el.clientWidth);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // The cycle: every 2.4s while on screen, unless a pointer, focus or key holds a mood.
+  useEffect(() => {
+    if (reduced || !on) return;
+    const t = window.setInterval(() => {
+      if (Date.now() < holdUntil.current) return;
+      setId((cur) => ORDER[(ORDER.indexOf(cur) + 1) % ORDER.length]);
+    }, CYCLE_MS);
+    return () => window.clearInterval(t);
+  }, [on, reduced]);
+
+  const pick = (next: MoodId) => {
+    holdUntil.current = Number.POSITIVE_INFINITY;
     setId(next);
-    setBootAt(ledNow());
   };
+  const release = () => (holdUntil.current = Date.now() + RESUME_MS);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    const step =
+      e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
+    if (!step) return;
+    e.preventDefault();
+    const next = ORDER[(ORDER.indexOf(id) + step + ORDER.length) % ORDER.length];
+    pick(next);
+    rows.current[next]?.focus();
+  };
+
+  const S = Math.min(1.6, Math.max(0.7, (panelW - 40) / WIDEST));
+  const state = reduced ? STATE.thinking : STATE[id];
+
   return (
     <Section id="clawd">
       <Rail pad="none">
-        <div className={cx(headerPad, "pt-16 pb-10 md:pt-28 md:pb-14")}>
-          <SectionHeader
-            eyebrow="Meet Clawd"
-            title="A tiny LED friend with a mood for everything."
-            lead="Clawd thinks, types, waits for you, celebrates and, when nothing runs, sleeps. Every state has its own animation and colour."
-          />
+        <div className={cx(headerPad, "pt-14 pb-7 md:pt-16 md:pb-9")}>
+          <header>
+            <Eyebrow className="mb-3">Meet Clawd</Eyebrow>
+            <H2 className="text-3xl sm:text-4xl md:text-[2.25rem] md:leading-[1.1]">
+              A tiny LED friend with a mood for everything.
+            </H2>
+            <Lead className="mt-3">The colour says what he needs from you. Pick one to see it on the island.</Lead>
+          </header>
         </div>
-        <div className="px-5 pb-16 sm:px-6 md:px-10 md:pb-28 xl:px-12">
+        <div className="px-5 pb-12 sm:px-6 md:px-10 md:pb-12 xl:px-12">
           <Reveal>
-            <Featured id={id} bootAt={bootAt} wide={wide} />
-            <ul
-              className="mt-3 grid grid-cols-2 gap-3 md:mt-4 md:gap-4 lg:grid-cols-4"
-              onPointerLeave={() => select("idle")}
-              onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && select("idle")}
-            >
-              {MOODS.map((m) => (
-                <MoodTile key={m.id} mood={m} pixel={pixel} active={m.id === id} onSelect={() => select(m.id)} />
-              ))}
-            </ul>
+            <div ref={ref} className="grid gap-5 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-stretch md:gap-8">
+              {/* The selected mood, where it lives. */}
+              <div
+                ref={panelRef}
+                className="relative isolate overflow-hidden rounded-2xl border border-white/8 bg-surface px-5 pt-8 pb-7 md:order-2 md:flex md:flex-col md:justify-center"
+              >
+                {MOODS.map((m) => (
+                  <div
+                    key={m.id}
+                    aria-hidden="true"
+                    className="absolute inset-0 -z-10 transition-opacity duration-[600ms] ease-out"
+                    style={{
+                      opacity: m.id === id ? 1 : 0,
+                      background: `radial-gradient(60% 70% at 50% 0%, color-mix(in oklab, ${m.color} 22%, transparent), transparent 75%)`,
+                    }}
+                  />
+                ))}
+                <div className="relative mx-auto h-[70px]" aria-hidden="true">
+                  <div className="absolute top-0 left-1/2 w-0">
+                    <Island state={state} scale={S} expandedW={E} left={-(E * S) / 2} centred instant={reduced} />
+                  </div>
+                </div>
+                <div className="mx-auto mt-6 grid max-w-sm" aria-live="polite">
+                  {MOODS.map((m) => {
+                    const { when, does } = split(m.detail);
+                    const here = m.id === id;
+                    return (
+                      <div
+                        key={m.id}
+                        aria-hidden={!here}
+                        className="col-start-1 row-start-1 transition-opacity duration-[350ms]"
+                        style={{ opacity: here ? 1 : 0 }}
+                      >
+                        <p className="font-display text-2xl font-[450] tracking-[-0.02em] text-ink">{m.label}</p>
+                        <dl className="mt-3 grid grid-cols-[3.25rem_1fr] gap-x-3 gap-y-1.5 text-[14px] leading-5">
+                          <dt className="text-muted-foreground">When</dt>
+                          <dd className="text-ink/85">{when}</dd>
+                          <dt className="text-muted-foreground">Clawd</dt>
+                          <dd className="text-ink/85">{does}</dd>
+                        </dl>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+              {/* The moods, by what their colour means. */}
+              <div
+                role="radiogroup"
+                aria-label="Clawd's moods"
+                onKeyDown={onKeyDown}
+                onPointerLeave={release}
+                onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && release()}
+                className="gap-x-6 md:order-1 md:columns-2"
+              >
+                {GROUPS.map((g) => (
+                  <div key={g.label} className="mb-4 break-inside-avoid last:mb-0 md:mb-5">
+                    <p className="mb-1 flex items-center gap-2 px-2.5 text-[11.5px] font-medium tracking-wide text-muted-foreground uppercase">
+                      <span className="size-1.5 rounded-full" style={{ background: g.color }} />
+                      {g.label}
+                    </p>
+                    <div className="flex flex-wrap gap-1 md:flex-col md:gap-0.5">
+                      {g.ids.map((mid) => (
+                        <MoodRow
+                          key={mid}
+                          id={mid}
+                          active={mid === id}
+                          focusable={mid === id}
+                          onPick={() => pick(mid)}
+                          setRef={(el) => (rows.current[mid] = el)}
+                        />
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </Reveal>
         </div>
       </Rail>

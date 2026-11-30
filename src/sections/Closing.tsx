@@ -8,7 +8,6 @@ import { MACOS_LINE } from "../lib/links";
 import { usePrefersReducedMotion, useOnScreen } from "../lib/motion";
 import { useTimeline, type Timeline } from "../lib/useTimeline";
 import { Island } from "../illustrations/island/Island";
-import { MacBook } from "../illustrations/MacBook";
 import { MoodGlow } from "../illustrations/MoodGlow";
 import { glowOf, type IslandState } from "../illustrations/island/metrics";
 
@@ -50,12 +49,15 @@ function frozenFromUrl(): number | null {
   return v !== null && v !== "" && !Number.isNaN(+v) ? +v : null;
 }
 
+const SCALE = 1.6;
+const E = 648;
+
 /**
- * The closing island on a Mac: the top of a MacBook, the island in the middle of a real menu bar, awake.
+ * The closing island: floating at the top of the section in its own glow, centred above the headline.
  * It boots the first time it scrolls into view and plays only while on screen, so a scroll away and
  * back resumes where it was (and is never caught asleep).
  */
-function ClosingStage() {
+function ClosingIsland() {
   const reduced = usePrefersReducedMotion();
   const [ref, on] = useOnScreen<HTMLDivElement>("-8% 0px");
   const frozenUrl = useRef(frozenFromUrl()).current;
@@ -68,36 +70,34 @@ function ClosingStage() {
     visible: on,
     frozen,
   });
-  const glow = glowOf(s.island);
 
   return (
-    <div ref={ref} className="relative">
-      {/* The island is the section's one light source. */}
+    <div
+      ref={ref}
+      role="img"
+      aria-label="Clawd Island's pill thinking, writing and finishing a task."
+      className="relative mx-auto mb-12 h-[84px] w-full max-w-[420px] md:mb-16"
+    >
       <MoodGlow
-        glow={glow}
-        className="absolute top-[-6rem] left-1/2 -z-10 h-[34rem] w-[70rem] max-w-[220vw] -translate-x-1/2"
-        alpha={0.26}
-        shape="ellipse 50% 50% at 50% 40%"
+        glow={glowOf(s.island)}
+        className="absolute top-[-9rem] left-1/2 h-[26rem] w-[44rem] max-w-[220%] -translate-x-1/2"
+        alpha={0.4}
+        shape="ellipse 50% 50% at 50% 45%"
       />
-      <MacBook
-        variant="closing"
-        glow={glow}
-        label="Clawd Island on a Mac: the island sits around the camera in the middle of the menu bar, thinking, writing and finishing a task."
-      >
-        {(g) => (
-          <LedClock.Provider value={{ frozenAt: frozen !== null ? frozen / 1000 : undefined, paused: !on }}>
-            <Island
-              state={s.island}
-              scale={g.S}
-              expandedW={g.E}
-              left={g.left}
-              bounce={s.bounce}
-              bootAt={s.bootAt}
-              instant={frozen !== null}
-            />
-          </LedClock.Provider>
-        )}
-      </MacBook>
+      <div className="absolute top-0 left-1/2" style={{ width: 0 }}>
+        <LedClock.Provider value={{ frozenAt: frozen !== null ? frozen / 1000 : undefined, paused: !on }}>
+          <Island
+            state={s.island}
+            scale={SCALE}
+            expandedW={E}
+            left={-(E * SCALE) / 2}
+            bounce={s.bounce}
+            bootAt={s.bootAt}
+            centred
+            instant={frozen !== null}
+          />
+        </LedClock.Provider>
+      </div>
     </div>
   );
 }
@@ -105,11 +105,10 @@ function ClosingStage() {
 export function Closing() {
   return (
     <section id="closing" className="relative isolate overflow-hidden border-b border-white/6">
-      <Container className="pt-14 pb-24 text-center md:pt-24 md:pb-40">
+      <Container className="pt-20 pb-24 text-center md:pt-32 md:pb-40">
         <Reveal y={24}>
-          <ClosingStage />
-          {/* Over the screen's dissolve, painted above it so both lines are the same white. */}
-          <H2 className="relative z-10 mx-auto -mt-10 max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] md:-mt-16 xl:text-[4.25rem] xl:leading-[1.03]">
+          <ClosingIsland />
+          <H2 className="mx-auto max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] xl:text-[4.25rem] xl:leading-[1.03]">
             Give Claude its own Dynamic Island.
           </H2>
           <div className="mt-10">

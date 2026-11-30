@@ -1,0 +1,42 @@
+/* Shortcuts demo: large 3D keycaps that press down when their step happens. */
+.kcap {
+  position: relative;
+  display: inline-flex;
+  height: 46px;
+  min-width: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  background: linear-gradient(180deg, #2a2a2f, #1b1b1f);
+  color: rgb(242 242 247 / 0.86);
+  font: 600 15px/1 var(--font-system);
+  box-shadow:
+    0 5px 0 #09090b,
+    0 10px 16px -4px rgb(0 0 0 / 0.65),
+    inset 0 1px 0 rgb(255 255 255 / 0.1);
+  transition:
+    transform 90ms ease-out,
+    box-shadow 90ms ease-out,
+    background-color 140ms,
+    color 140ms,
+    border-color 140ms;
+}
+.kcap[data-down="true"] {
+  transform: translateY(4px);
+  border-color: rgb(217 119 87 / 0.65);
+  background: linear-gradient(180deg, #3a2a25, #2a1d19);
+  color: #fff;
+  box-shadow:
+    0 1px 0 #09090b,
+    0 3px 8px -2px rgb(0 0 0 / 0.6),
+    0 0 18px -2px rgb(217 119 87 / 0.35),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+.kcap-label {
+  font: 500 10.5px/1 var(--font-system);
+  color: rgb(142 142 147);
+  text-align: center;
+  margin-top: 12px;
+}

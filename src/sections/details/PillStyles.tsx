@@ -99,7 +99,7 @@ export function PillStyles() {
           />
           <MenuBar w={width} S={S_} titles={false} status={false} />
           <div className="absolute top-0 left-1/2 w-0">
-            <Island state={state(s.clean)} scale={S_} expandedW={E} left={-(E * S_) / 2} instant={reduced} />
+            <Island state={state(s.clean)} scale={S_} expandedW={E} left={-(E * S_) / 2} centred instant={reduced} />
           </div>
           {/* Settings › Display: the switch that has the pill follow. */}
           <div

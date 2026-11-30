@@ -3,18 +3,21 @@ import { Code2, Globe, HardDrive, MousePointerClick } from "lucide-react";
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
 import { SectionHeader } from "../components/typography";
+import { Diagram } from "./privacy/Diagram";
 
-const POINTS: { icon: LucideIcon; text: string }[] = [
-  { icon: HardDrive, text: "Runs locally: hooks talk to the island over a Unix socket on your Mac." },
+const FACTS: { icon: LucideIcon; title: string; text: string }[] = [
+  { icon: HardDrive, title: "Runs locally", text: "Hooks talk to the island over a Unix socket on your Mac." },
   {
     icon: Globe,
-    text: "The only network request is optional: your usage limits, asked directly from Anthropic with the sign-in Claude Code already keeps.",
+    title: "One optional request",
+    text: "Your usage limits, asked directly from Anthropic with the sign-in Claude Code already keeps.",
   },
   {
     icon: MousePointerClick,
-    text: "Accessibility is used only when you click a next-step choice, to press that one button.",
+    title: "Accessibility, once per click",
+    text: "Used only when you click a next-step choice, to press that one button.",
   },
-  { icon: Code2, text: "Open source under the MIT license, so you can read every line." },
+  { icon: Code2, title: "MIT licensed", text: "Open source, so you can read every line." },
 ];
 
 export function Privacy() {
@@ -29,20 +32,24 @@ export function Privacy() {
           />
         </div>
         <div className="px-5 pb-14 sm:px-6 md:px-10 md:pb-24 xl:px-12">
-          <ul className="grid gap-3 md:grid-cols-2 md:gap-4">
-            {POINTS.map((p, i) => (
-              <li key={p.text} className="flex">
-                <Reveal delay={(i % 2) * 80} threshold={0} className="flex w-full">
-                  <div className="flex w-full gap-4 rounded-2xl border border-white/8 bg-surface p-5 md:p-6">
-                    <span className="flex size-9 shrink-0 items-center justify-center rounded-[10px] bg-brand/12 text-brand-content ring-1 ring-brand/20">
-                      <p.icon className="size-[18px]" strokeWidth={1.75} aria-hidden="true" />
-                    </span>
-                    <p className="text-[15px] leading-6 text-ink/85">{p.text}</p>
+          <Reveal>
+            <Diagram />
+            <ul className="mt-10 grid gap-x-8 gap-y-6 border-t border-white/8 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+              {FACTS.map((f) => (
+                <li key={f.title} className="flex gap-3">
+                  <f.icon
+                    className="mt-0.5 size-[18px] shrink-0 text-brand-content"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
+                  <div>
+                    <p className="text-[15px] font-medium text-ink">{f.title}</p>
+                    <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{f.text}</p>
                   </div>
-                </Reveal>
-              </li>
-            ))}
-          </ul>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
       </Rail>
     </Section>
