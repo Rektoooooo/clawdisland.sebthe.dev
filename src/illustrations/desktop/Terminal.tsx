@@ -8,7 +8,8 @@ const DIM = "rgb(255 255 255 / 0.5)";
 /**
  * Claude Code in Terminal, as it looks there: the welcome box, the prompt, `⏺` tool lines and the
  * permission question. `stage` advances in step with the island (see `island/timeline.ts`):
- * 0 the prompt (being typed), 1 submitted, 2 a first reply, 3 Read, 4 Update, 5 asking, 6 allowed, 7 done.
+ * 0 the prompt (being typed), 1 submitted, 2 a first reply, 3 Read, 4 Update, 5 asking, 6 allowed, 7 done; the story adds
+ * 8 searching, 9 a question, 10 a plan to approve.
  * Drawn in points; the caller scales it.
  */
 export function Terminal({
@@ -88,13 +89,25 @@ export function Terminal({
             </>,
             "b",
           )}
-          {line(
-            4,
-            <div>
-              ⏺ <b className="font-semibold">Update</b>(src/auth/middleware.ts)
-            </div>,
-            "c",
-          )}
+          {stage === 8 &&
+            line(
+              8,
+              <>
+                <div>
+                  ⏺ <b className="font-semibold">Search</b>(pattern: &quot;verify&quot;)
+                </div>
+                <div style={{ color: DIM }}>{"  ⎿  Found 3 files"}</div>
+              </>,
+              "s",
+            )}
+          {stage !== 8 &&
+            line(
+              4,
+              <div>
+                ⏺ <b className="font-semibold">Update</b>(src/auth/middleware.ts)
+              </div>,
+              "c",
+            )}
           {stage === 5 &&
             line(
               5,
@@ -122,7 +135,27 @@ export function Terminal({
               </>,
               "d",
             )}
-          {stage >= 6 &&
+          {stage === 9 &&
+            line(
+              9,
+              <div className="mt-1 rounded-[6px] px-3 py-1.5" style={{ boxShadow: `inset 0 0 0 1px ${CORAL}` }}>
+                <div>Which deployment target?</div>
+                <div style={{ color: "#8ab4ff" }}>❯ 1. Production</div>
+                <div style={{ color: DIM }}>{"  "}2. Staging</div>
+                <div style={{ color: DIM }}>{"  "}3. Local only</div>
+              </div>,
+              "q",
+            )}
+          {stage === 10 &&
+            line(
+              10,
+              <>
+                <div>⏺ Plan ready: Fix the auth bug</div>
+                <div style={{ color: DIM }}>{"  ⎿  3 steps · waiting for your approval"}</div>
+              </>,
+              "p",
+            )}
+          {(stage === 6 || stage === 7) &&
             line(
               6,
               <div style={{ color: DIM }}>
@@ -133,7 +166,7 @@ export function Terminal({
               </div>,
               "e",
             )}
-          {line(7, <>⏺ Fixed the auth bug and added tests. All 8 tests pass.</>, "f")}
+          {stage === 7 && line(7, <>⏺ Fixed the auth bug and added tests. All 8 tests pass.</>, "f")}
         </div>
       </div>
     </Window>

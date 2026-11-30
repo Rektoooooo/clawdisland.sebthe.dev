@@ -1,11 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { cx } from "../components/layout";
 import { Eyebrow, H2, symbolize } from "../components/typography";
+import { Desktop } from "../illustrations/desktop/Desktop";
 import { Island } from "../illustrations/island/Island";
 import { MacBook, type StageGeometry } from "../illustrations/MacBook";
 import { MoodGlow } from "../illustrations/MoodGlow";
 import { Caption } from "../illustrations/Caption";
 import { LedClock } from "../components/led";
+import { PROMPT } from "../illustrations/island/timeline";
 import { glowOf } from "../illustrations/island/metrics";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { CHAPTERS } from "./storyData";
@@ -135,6 +137,7 @@ export function Story() {
               >
                 {(g: StageGeometry) => (
                   <LedClock.Provider value={{ frozenAt: frozen ? 0.7 : undefined, paused: !onScreen }}>
+                    <Desktop g={g} typed={step.term > 0 ? PROMPT.length : 0} term={step.term} dim={0.85} crossfade />
                     <Island
                       state={step.island}
                       scale={g.S}
