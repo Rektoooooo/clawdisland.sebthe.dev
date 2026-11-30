@@ -9,7 +9,7 @@ import { useOnScreen, usePrefersReducedMotion } from "../lib/motion";
 
 /** The moods, grouped by what their colour means. */
 const GROUPS: { label: string; color: string; ids: MoodId[] }[] = [
-  { label: "Working", color: "#0a84ff", ids: ["thinking", "working", "writing"] },
+  { label: "Working", color: "#0a84ff", ids: ["thinking", "working", "writing", "agents"] },
   { label: "Needs you", color: "#ff9f0a", ids: ["waiting", "asking", "planning", "signIn"] },
   { label: "Done", color: "#30d158", ids: ["done"] },
   { label: "Trouble", color: "#ff453a", ids: ["limit", "error"] },
@@ -42,6 +42,8 @@ const STATE: Record<MoodId, IslandState> = {
   done: compact("done", "Done", 1, 0),
   limit: compact("limit", "Limit", 0, 0),
   error: compact("error", "Error", 0, 0),
+  // The turn has ended and only its subagents work: the pill's own Clawd turns light blue.
+  agents: compact("agents", "2 agents", 0, 1),
 };
 
 /** `detail` reads "when · what Clawd does". */

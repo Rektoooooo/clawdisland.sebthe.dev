@@ -1,5 +1,5 @@
 /**
- * A port of Sources/App/Mascot.swift: Clawd's 12 moods, his per-mood pose (`Clawd.pose`) and the small
+ * A port of Sources/App/Mascot.swift: Clawd's 13 moods, his per-mood pose (`Clawd.pose`) and the small
  * LED glyph beside him (`ClawdGlyph.levels`). Times are in seconds; levels are 0 (off), 0...1 (a lit
  * LED) or -1 (an eye, drawn dark).
  */
@@ -16,7 +16,8 @@ export type MoodId =
   | "done"
   | "limit"
   | "error"
-  | "signIn";
+  | "signIn"
+  | "agents";
 
 export type Mood = { id: MoodId; label: string; detail: string; color: string };
 
@@ -29,6 +30,7 @@ export const COLORS = {
   green: "#30d158",
   red: "#ff453a",
   limit: "#ffb340",
+  agents: "#64d2ff",
 } as const;
 
 export const MOODS: Mood[] = [
@@ -44,6 +46,7 @@ export const MOODS: Mood[] = [
   { id: "limit", label: "Usage limit", detail: "Rate limit · slumped, hourglass", color: COLORS.limit },
   { id: "error", label: "Error", detail: "API error · shakes, red “!”", color: COLORS.red },
   { id: "signIn", label: "Sign in", detail: "Signed out · lock", color: COLORS.orange },
+  { id: "agents", label: "Agents", detail: "Subagents working · light blue, steady march", color: COLORS.agents },
 ];
 
 export const MOOD_BY_ID = Object.fromEntries(MOODS.map((m) => [m.id, m])) as Record<MoodId, Mood>;
@@ -128,6 +131,22 @@ export function clawdPose(mood: MoodId, t: number): Pose {
     case "signIn":
       if (blink) closed = true;
       break;
+    case "agents": {
+      // A steady little march: the arms swing against the feet, with a soft bounce on each step.
+      const left = step(0.4);
+      if (left) {
+        rows[0][0] = "X";
+        rows[2][0] = ".";
+        rows[3] = ".X..XX.".split("");
+      } else {
+        rows[0][6] = "X";
+        rows[2][6] = ".";
+        rows[3] = ".XX..X.".split("");
+      }
+      dy = left ? -0.5 : 0;
+      if (blink) closed = true;
+      break;
+    }
   }
 
   const levels = rows.map((row) => row.map((ch) => (ch === "X" ? 1 : ch === "E" ? (closed ? 1 : -1) : 0)));
@@ -207,6 +226,16 @@ export function glyphLevels(mood: MoodId, t: number): number[][] | null {
     }
     case "signIn":
       return grid([".X.", "X.X", "XXX", "XXX"]);
+    case "agents": {
+      // A little tree of agents: the trunk stays lit, the three leaves take turns.
+      const leaf = (i: number) => 0.3 + 0.7 * Math.max(0, Math.sin(2 * Math.PI * (t / 2.0 - i * 0.2)));
+      return [
+        [0, 0, 1, 0, 0],
+        [0, 1, 1, 1, 0],
+        [leaf(0), 0, leaf(1), 0, leaf(2)],
+        [leaf(0), 0, leaf(1), 0, leaf(2)],
+      ];
+    }
   }
 }
 

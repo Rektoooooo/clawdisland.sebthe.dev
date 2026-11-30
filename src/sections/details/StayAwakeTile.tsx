@@ -5,7 +5,7 @@ import { Stage, Tile, fit, useScene } from "./kit";
 
 type S = { label: string };
 
-/** "Awake", then the grace period after the work ends, ticking down (StayAwakeLink's `Sleeps in 4:12`). */
+/** "Awake", then the grace period after the work ends, ticking down (AwakeEngine's `Sleeps in 4:12`). */
 const TIMELINE: Timeline<S> = [
   [0, { label: "Awake" }],
   ...Array.from({ length: 7 }, (_, i): [number, Partial<S>] => [
@@ -28,7 +28,7 @@ export function StayAwakeTile() {
   return (
     <Tile
       title="StayAwake"
-      text="Pairs with StayAwake to keep your Mac awake, even with the lid closed, while Claude works."
+      text="Built in and opt-in: keeps your Mac awake, lid closed too, while Claude or its subagents work."
       stage={
         <Stage tint="green" stageRef={ref}>
           <Panel scale={scale} width={290} top={24}>

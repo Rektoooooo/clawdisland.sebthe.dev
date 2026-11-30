@@ -1,11 +1,10 @@
 import icon from "../assets/icon.png";
 import { Container } from "../components/layout";
-import { BOW, GITHUB, STAYAWAKE } from "../lib/links";
+import { BOW, GITHUB } from "../lib/links";
 
 const LINKS = [
   { label: "GitHub", href: GITHUB },
   { label: "Bow", href: BOW },
-  { label: "StayAwake", href: STAYAWAKE },
 ];
 
 export function Footer() {
