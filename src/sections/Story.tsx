@@ -108,7 +108,7 @@ export function Story() {
 
   return (
     <section id="story" className="w-full overflow-x-clip border-b border-white/6">
-      <div className="mx-auto w-full max-w-[1680px] px-4 sm:px-6 lg:px-10">
+      <div className="mx-auto w-full max-w-screen-2xl px-4 sm:px-6 lg:px-12 xl:px-24">
         <div className="pt-16 pb-10 md:pt-24 md:pb-14">
           <Eyebrow className="mb-3">Features</Eyebrow>
           <H2 className="max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] xl:text-[4rem] xl:leading-[1.03]">
