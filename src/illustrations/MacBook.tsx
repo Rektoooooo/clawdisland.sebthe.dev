@@ -1,5 +1,4 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { BatteryFull, Search, Wifi } from "lucide-react";
 import { MoodGlow } from "./MoodGlow";
 import type { Glow } from "./island/metrics";
 
@@ -26,7 +25,7 @@ export type StageLayout = {
 };
 
 const LAYOUTS = {
-  hero: { W: 1100, H: 520, S: 1.35, E: 648, fade: 0.22 },
+  hero: { W: 1100, H: 660, S: 1.35, E: 648, fade: 0.2 },
   story: { W: 680, H: 370, S: 0.97, E: 648, fade: 0.2 },
   phone: { W: 560, H: 380, S: 1.08, E: 520, fade: 0.14 },
 } as const satisfies Record<string, StageLayout>;
@@ -43,29 +42,82 @@ export type StageGeometry = {
   k: number;
 };
 
-function Menus({ level }: { level: number }) {
+const MENUS = ["Shell", "Edit", "View", "Window", "Help"];
+/** Rough widths in points of "Terminal" and each menu at 13pt, and the gap between menu titles. */
+const MENU_W = [56, 36, 30, 34, 52, 34];
+const MENU_GAP = 18;
+
+/** Monochrome status glyphs, drawn in points (13pt text beside them). */
+function Glyphs() {
+  const c = "rgb(255 255 255 / 0.88)";
+  return (
+    <>
+      {/* Spotlight */}
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round">
+        <circle cx="6" cy="6" r="4.3" />
+        <path d="m9.300 9.300 3.200 3.200" />
+      </svg>
+      {/* Control Centre: two toggles */}
+      <svg width="15" height="14" viewBox="0 0 15 14" fill="none" stroke={c} strokeWidth="1.2">
+        <rect x="0.700" y="0.700" width="13.600" height="5.100" rx="2.550" />
+        <circle cx="4" cy="3.250" r="1.500" fill={c} stroke="none" />
+        <rect x="0.700" y="8.200" width="13.600" height="5.100" rx="2.550" />
+        <circle cx="11" cy="10.750" r="1.500" fill={c} stroke="none" />
+      </svg>
+      {/* Wi-Fi */}
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="none" stroke={c} strokeWidth="1.5" strokeLinecap="round">
+        <path d="M1.200 4.300a9.600 9.600 0 0 1 13.600 0M3.500 6.800a6.300 6.300 0 0 1 9 0M5.800 9.200a3 3 0 0 1 4.400 0" />
+        <circle cx="8" cy="10.900" r="0.500" fill={c} />
+      </svg>
+      {/* Battery */}
+      <svg width="26" height="12" viewBox="0 0 26 12" fill="none">
+        <rect
+          x="0.600"
+          y="0.600"
+          width="22"
+          height="10.800"
+          rx="3"
+          stroke={c}
+          strokeOpacity="0.6"
+          strokeWidth="1.100"
+        />
+        <rect x="2.200" y="2.200" width="16" height="7.600" rx="1.700" fill={c} />
+        <path d="M24.200 4v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2Z" fill={c} fillOpacity="0.6" />
+      </svg>
+    </>
+  );
+}
+
+/**
+ * The menu bar of a Mac with a camera housing: 40pt tall, the island row sitting centred in it. Drawn in
+ * points and scaled by the island's own scale `S`, so bar, text and island keep their real proportions.
+ */
+function Menus({ w, S }: { w: number; S: number }) {
+  // Titles stop short of the island's compact left wing.
+  const room = w / S / 2 - 190;
+  let used = 14 + MENU_W[0];
+  const shown = used > room ? 0 : 1 + MENUS.filter((_, i) => (used += MENU_GAP + MENU_W[i + 1]) <= room).length;
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-x-0 top-0 flex h-[34px] items-center justify-between bg-[#0a0b1e]/35 px-5 font-system text-[13px] font-medium text-white/70 backdrop-blur-md"
+      className="absolute inset-x-0 top-0 overflow-hidden border-b border-white/[0.08] bg-black/35 backdrop-blur-md"
+      style={{ height: 40 * S }}
     >
-      <span className="flex items-center gap-[22px]">
-        {level >= 1 && <b className="font-semibold text-white/90">Terminal</b>}
-        {level >= 2 && (
-          <>
-            <span>Shell</span>
-            <span>Edit</span>
-            <span>View</span>
-            <span>Window</span>
-          </>
-        )}
-      </span>
-      <span className="flex items-center gap-4">
-        <Search className="size-[14px]" strokeWidth={2.2} />
-        <Wifi className="size-[15px]" strokeWidth={2.2} />
-        <BatteryFull className="size-[18px]" strokeWidth={1.8} />
-        <span>Tue 9:41</span>
-      </span>
+      <div
+        className="flex origin-top-left items-center justify-between font-system text-[13px] leading-none font-medium text-white/[0.88]"
+        style={{ width: w / S, height: 40, transform: `scale(${S})`, padding: "0 14px" }}
+      >
+        <span className="flex items-center" style={{ gap: MENU_GAP }}>
+          {shown >= 1 && <b className="font-semibold">Terminal</b>}
+          {MENUS.slice(0, Math.max(0, shown - 1)).map((m) => (
+            <span key={m}>{m}</span>
+          ))}
+        </span>
+        <span className="flex items-center gap-[14px]">
+          <Glyphs />
+          <span>Tue 9:41</span>
+        </span>
+      </div>
     </div>
   );
 }
@@ -122,12 +174,14 @@ export function MacBook({
   const w = screenW / k;
   const screenH = layout.H * k;
   const radius = Math.min(22, Math.max(10, width * 0.02));
-  const menus = w >= 900 ? 2 : w >= 640 ? 1 : 0;
 
   const geo: StageGeometry = { w, h: layout.H, left: w / 2 - (layout.E * layout.S) / 2, S: layout.S, E: layout.E, k };
 
   return (
-    <div ref={ref} className={`relative mx-auto w-full max-w-[1100px] ${className}`}>
+    <div
+      ref={ref}
+      className={`relative mx-auto w-full ${variant === "hero" ? "max-w-[1240px]" : "max-w-[1100px]"} ${className}`}
+    >
       <div
         role="img"
         aria-label={label}
@@ -175,7 +229,7 @@ export function MacBook({
                 className="pointer-events-none absolute top-0 left-0 origin-top-left select-none"
                 style={{ width: w, height: layout.H, transform: `scale(${k})` }}
               >
-                <Menus level={menus} />
+                <Menus w={w} S={layout.S} />
                 {children(geo)}
               </div>
             </div>

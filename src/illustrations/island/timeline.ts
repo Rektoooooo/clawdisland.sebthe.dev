@@ -20,7 +20,13 @@ export type S = {
   caption: Caption | null;
   /** When Clawd's LEDs start lighting (LED clock, seconds). */
   bootAt?: number;
+  /** Characters of the prompt typed in the terminal. */
+  typed: number;
+  /** How far Claude Code in the terminal has got (see desktop/Terminal.tsx). */
+  term: number;
 };
+
+export const PROMPT = "fix the auth bug in middleware";
 
 export const INITIAL: S = {
   island: { kind: "hidden" },
@@ -31,6 +37,8 @@ export const INITIAL: S = {
   down: false,
   presses: 0,
   caption: null,
+  typed: 0,
+  term: 0,
 };
 
 /** What a patch may need to know: the LED clock at the moment it fires (frozen frames know it too). */
@@ -52,22 +60,32 @@ const compact = (mood: "thinking" | "writing" | "done", text: string, bell = 0, 
 const bounce = (s: S) => ({ bounce: s.bounce + 1 });
 
 /** The loop starts once the island has booted and sleeps: a moment before the first patch of the story. */
-const L = 2600;
-export const LOOP_FROM = L - 1;
+const L = 3600;
+/** A moment after the launch: the island asleep, the terminal waiting for a prompt. */
+export const LOOP_FROM = 2000;
 
 /** Absolute milliseconds: the launch (once), then the story (looped, ~18s). */
 export const TIMELINE: [number, Patch][] = [
   // Launch: the camera alone, then the island pops out of it and Clawd's LEDs light up one by one.
   [0, { island: { kind: "hidden" } }],
   [900, (env) => ({ island: { kind: "idle" }, bootAt: env.now + BOOT_DELAY })],
+  // The prompt is typed in the terminal while the island sleeps, then submitted.
+  ...PROMPT.split("").map((_, i): [number, Patch] => [L - 1500 + i * 36, { typed: i + 1 }]),
+  [L - 300, { term: 1 }],
   // Sleeping → Thinking → Writing.
   [L, { island: compact("thinking", "Thinking", 0, 1), caption: { text: "Claude is thinking…", tone: "blue" } }],
-  [L + 1900, { island: compact("writing", "Writing", 0, 1), caption: { text: "Writing middleware.ts", tone: "blue" } }],
+  [L + 700, { term: 2 }],
+  [L + 1300, { term: 3 }],
+  [
+    L + 1900,
+    { island: compact("writing", "Writing", 0, 1), term: 4, caption: { text: "Writing middleware.ts", tone: "blue" } },
+  ],
   // A permission pops out (the island bounces); the cursor goes to Allow, rests, presses.
   [
     L + 4200,
     (_e, s) => ({
       island: { kind: "permission" },
+      term: 5,
       ...bounce(s),
       cursorOn: true,
       caption: { text: "Claude needs your permission", tone: "coral" },
@@ -75,7 +93,15 @@ export const TIMELINE: [number, Patch][] = [
   ],
   [L + 4500, { cursorAt: "allow" }],
   [L + 4500 + MOVE_MS - 50, { hot: true }],
-  [L + 6000, (_e, s) => ({ down: true, presses: s.presses + 1, caption: { text: "You allowed it", tone: "green" } })],
+  [
+    L + 6000,
+    (_e, s) => ({
+      down: true,
+      presses: s.presses + 1,
+      term: 6,
+      caption: { text: "You allowed it", tone: "green" },
+    }),
+  ],
   [L + 6200, { down: false }],
   // It folds back to Writing.
   [L + 6350, { island: compact("writing", "Writing", 0, 1), hot: false, cursorOn: false }],
@@ -84,6 +110,7 @@ export const TIMELINE: [number, Patch][] = [
     L + 8200,
     (_e, s) => ({
       island: compact("done", "Done", 1, 1),
+      term: 7,
       ...bounce(s),
       caption: { text: "Done · all 8 tests pass", tone: "green" },
     }),
@@ -91,10 +118,11 @@ export const TIMELINE: [number, Patch][] = [
   [L + 9300, { island: { kind: "completion" } }],
   [L + 13300, { island: compact("done", "Done", 1, 1) }],
   [L + 14500, { island: compact("done", "Done", 0, 0) }],
-  // Quiet again.
+  // Quiet again; the terminal clears for the next prompt.
   [L + 15300, { island: { kind: "idle" }, caption: { text: "Asleep until the next prompt", tone: "gray" } }],
+  [L + 17000, { term: 0, typed: 0 }],
 ];
-export const LOOP_MS = L + 18200;
+export const LOOP_MS = L + 18000;
 
 /** The permission is on screen, the pointer resting on Allow. */
 export const PERMISSION_MS = L + 5600;

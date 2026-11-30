@@ -33,9 +33,13 @@ the 2x captures of the app that the island mocks are drawn from.
   `metrics.ts` and `timeline.ts`.
 - `src/index.css`: design tokens (`@theme`) and the island's keyframes.
 
-Test hooks (screenshots): `/?t=<ms>` freezes the hero at a moment of its timeline (0 the camera alone, ~1150 the boot,
-~2400 asleep, ~5600 writing, ~8200 the permission, ~13600 the completion), `/?chapter=<1-5>&step=<n>` freezes a story
-step. In development, `/?demo=<name>` shows one illustration alone (see `src/Demo.tsx`).
+Test hooks (screenshots): `/?t=<ms>` freezes the hero at a moment of its timeline (300 the camera alone, 1150 the boot,
+2400 asleep, 3000 the prompt being typed, 4600 thinking, 6600 writing, 9200 the permission with the pointer on Allow,
+11900 done, 14000 the completion card, 19500 asleep again); `/?chapter=<1-5>&step=<n>` freezes a story step. In
+development, `/?demo=<name>` shows one illustration alone (see `src/Demo.tsx`), and
+`/?demo=compare&state=<permission|completion|question|plan|switcher|working|question-pill|done|idle>` lays the app's own
+capture (`raw/`) over our island with a difference blend, to prove the island is 1:1 (`scripts/_align.mjs`,
+`_pair.mjs`, `_zoom.mjs` and `_stack.mjs` are the helpers used to measure and look at the overlays; `shot.mjs --dpr=2`).
 
 `node scripts/shot.mjs`, `scroll-shots.mjs` and `check.mjs` take screenshots and run checks with Playwright. Set
 `PW_CHANNEL=chrome` to use the installed Google Chrome when no Playwright Chromium is cached.

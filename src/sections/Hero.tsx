@@ -10,7 +10,7 @@ export function Hero() {
     <div id="top" className="relative isolate overflow-hidden border-b border-white/6">
       <HeroNav />
       <Container>
-        <header className="flex flex-col items-center pt-14 pb-12 text-center max-sm:items-start max-sm:text-left md:pt-20 md:pb-16 xl:pt-24">
+        <header className="flex flex-col items-center pt-10 pb-9 text-center max-sm:items-start max-sm:text-left md:pt-14 md:pb-11 xl:pt-16">
           <a
             href={GITHUB}
             target="_blank"
@@ -23,18 +23,18 @@ export function Hero() {
           </a>
           <h1
             style={{ animationDelay: "160ms" }}
-            className="max-w-5xl animate-fade-up font-display text-[2.9rem] leading-[1.02] font-[450] tracking-[-0.045em] text-ink sm:text-6xl md:text-7xl lg:text-[5.25rem] xl:text-[5.75rem]"
+            className="max-w-5xl animate-fade-up font-display text-[2.9rem] leading-[1.02] font-[450] tracking-[-0.045em] text-ink sm:text-6xl md:text-7xl lg:text-[4.5rem] xl:text-[5rem]"
           >
             Claude Code, live in your notch.
           </h1>
           <p
             style={{ animationDelay: "240ms" }}
-            className="mt-6 max-w-2xl animate-fade-up text-base text-muted-foreground md:mt-7 md:text-xl md:leading-8"
+            className="mt-5 max-w-2xl animate-fade-up text-base text-muted-foreground md:mt-6 md:text-xl md:leading-8"
           >
             A Dynamic Island for your Claude Code sessions. Watch them work, answer what they ask, and get back to them
             in one move.
           </p>
-          <div style={{ animationDelay: "320ms" }} className="mt-9 w-full animate-fade-up">
+          <div style={{ animationDelay: "320ms" }} className="mt-7 w-full animate-fade-up">
             <Actions center />
           </div>
           <p style={{ animationDelay: "400ms" }} className="mt-5 animate-fade-up text-sm text-muted-foreground">

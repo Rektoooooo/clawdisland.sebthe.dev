@@ -5,6 +5,8 @@ import { MacBook, type StageGeometry } from "./MacBook";
 import { MoodGlow } from "./MoodGlow";
 import { Caption } from "./Caption";
 import { Cursor } from "./Cursor";
+import { Terminal } from "./desktop/Terminal";
+import { Editor } from "./desktop/Editor";
 import { LedClock } from "../components/led";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { glowOf } from "./island/metrics";
@@ -22,6 +24,24 @@ function frozenFromUrl(): number | null {
   if (typeof window === "undefined") return null;
   const v = new URLSearchParams(window.location.search).get("t");
   return v !== null && v !== "" && !Number.isNaN(+v) ? +v : null;
+}
+
+/** The desktop under the menu bar: Claude Code in Terminal, an editor behind it. Drawn in points, scaled like the island. */
+function Desktop({ g, typed, term }: { g: StageGeometry; typed: number; term: number }) {
+  const pw = g.w / g.S;
+  const wide = pw >= 700;
+  const span = 850;
+  const x0 = wide ? (pw - span) / 2 : 10;
+  return (
+    <div
+      aria-hidden="true"
+      className="absolute top-0 left-0 origin-top-left"
+      style={{ width: pw, height: g.h / g.S, transform: `scale(${g.S})` }}
+    >
+      {wide && <Editor left={x0 + 410} top={52} width={440} height={300} edited={term >= 6} />}
+      <Terminal left={x0} top={74} width={wide ? 520 : pw - 20} height={300} typed={typed} stage={term} />
+    </div>
+  );
 }
 
 export function HeroStage() {
@@ -93,6 +113,7 @@ export function HeroStage() {
       >
         {(g: StageGeometry) => (
           <LedClock.Provider value={{ frozenAt: frozen !== null ? frozen / 1000 : undefined, paused: stopped }}>
+            <Desktop g={g} typed={s.typed} term={s.term} />
             <Island
               state={s.island}
               scale={g.S}

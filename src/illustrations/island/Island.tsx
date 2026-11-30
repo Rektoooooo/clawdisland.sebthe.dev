@@ -228,7 +228,7 @@ export function Island({
   }
 
   // A new state: the shape springs to it (or jumps, when nothing may move).
-  const signature = `${kind}|${target.l}|${target.r}|${target.h}`;
+  const signature = `${kind}|${cx}|${target.l}|${target.r}|${target.h}`;
   useLayoutEffect(() => {
     const e = eng.current!;
     const prev = e.prev;
