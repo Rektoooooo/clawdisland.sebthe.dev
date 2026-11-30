@@ -27,8 +27,8 @@ export function StayAwakeTile() {
   const scale = fit(width, 290, 1, 0.8);
   return (
     <Tile
-      title="StayAwake"
-      text="Built in and opt-in: keeps your Mac awake, lid closed too, while Claude or its subagents work."
+      title="Built-in keep-awake"
+      text="StayAwake, part of the island. Opt-in, it keeps your Mac awake, lid closed too, while Claude works."
       stage={
         <Stage tint="green" stageRef={ref}>
           <Panel scale={scale} width={290} top={24}>

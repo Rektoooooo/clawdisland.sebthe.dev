@@ -34,7 +34,7 @@ export function Hero() {
             className="mt-5 max-w-2xl animate-fade-up text-base text-muted-foreground md:mt-6 md:text-xl md:leading-8"
           >
             It sits around your MacBook's camera. Watch your sessions work, answer what they ask, and get back to them
-            in one move.
+            in one move. Built-in keep-awake lets a long task finish with the lid closed.
           </p>
           <div style={{ animationDelay: "320ms" }} className="mt-7 w-full animate-fade-up">
             <Actions center />

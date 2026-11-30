@@ -91,9 +91,9 @@ export function Privacy() {
               <div className="min-w-0 flex-1">
                 <p className="text-[15px] font-medium text-ink">One password prompt, for StayAwake only</p>
                 <p className="mt-1 max-w-3xl text-[14px] leading-6 text-muted-foreground">
-                  StayAwake is opt-in and the only part that needs admin rights, because only root can keep a closed Mac
-                  awake. You type your password into macOS&apos;s own dialog, never into Clawd Island, and it installs
-                  two things:
+                  StayAwake, the built-in keep-awake, is opt-in and the only part that needs admin rights, because only
+                  root can keep a closed Mac awake. You type your password into macOS&apos;s own dialog, never into
+                  Clawd Island, and it installs two things:
                 </p>
                 <ul className="mt-4 grid gap-3 lg:grid-cols-2">
                   {INSTALLS.map((f) => (
