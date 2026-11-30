@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Pause, Play } from "lucide-react";
 import { Island } from "./island/Island";
 import { MacBook, type StageGeometry } from "./MacBook";
@@ -9,7 +9,8 @@ import { Desktop } from "./desktop/Desktop";
 import { LedClock } from "../components/led";
 import { usePrefersReducedMotion } from "../lib/motion";
 import { glowOf } from "./island/metrics";
-import { INITIAL, LOOP_FROM, LOOP_MS, PERMISSION_MS, TIMELINE, resolve, stateAt, type S } from "./island/timeline";
+import { useTimeline } from "../lib/useTimeline";
+import { INITIAL, LOOP_FROM, LOOP_MS, PERMISSION_MS, TIMELINE, type S } from "./island/timeline";
 
 /**
  * The hero's MacBook with the live island at its camera. The island boots like the real app (a bouncy
@@ -41,38 +42,15 @@ export function HeroStage() {
     return () => io.disconnect();
   }, []);
 
-  const [s, setS] = useState<S>(() => (frozen !== null ? stateAt(frozen) : INITIAL));
-  const [cycle, setCycle] = useState(0);
-  const elapsed = useRef(0);
-  const startedAt = useRef(0);
-  const looped = useRef(false);
-
-  useEffect(() => {
-    if (frozen !== null || paused || !visible) return;
-    startedAt.current = performance.now() - elapsed.current;
-    const timers: number[] = [];
-    // Patches before the resume point are already in the state; the rest are scheduled.
-    for (const [t, patch] of TIMELINE) {
-      if (t < elapsed.current) continue;
-      timers.push(window.setTimeout(() => setS((p) => ({ ...p, ...resolve(patch, p) })), t - elapsed.current));
-    }
-    timers.push(
-      window.setTimeout(() => {
-        looped.current = true;
-        setS(stateAt(LOOP_FROM));
-        setCycle((c) => c + 1);
-      }, LOOP_MS - elapsed.current),
-    );
-    return () => {
-      timers.forEach(window.clearTimeout);
-      if (looped.current) {
-        looped.current = false;
-        elapsed.current = LOOP_FROM;
-      } else {
-        elapsed.current = performance.now() - startedAt.current;
-      }
-    };
-  }, [frozen, paused, visible, cycle]);
+  const s = useTimeline<S>({
+    timeline: TIMELINE,
+    initial: INITIAL,
+    loopFrom: LOOP_FROM,
+    loopMs: LOOP_MS,
+    visible,
+    paused,
+    frozen,
+  });
 
   const stopped = paused || !visible;
   const instant = frozen !== null;

@@ -11,7 +11,9 @@ import {
 } from "./parts";
 import {
   COMPLETION_H,
+  LIVE,
   MAX_H,
+  PILL,
   PERMISSION_H,
   PLAN_H,
   QUESTION_H,
@@ -120,6 +122,8 @@ type Engine = {
   wingL: Spring;
   wingR: Spring;
   bounce: Spring;
+  /** 0 → 1 while macOS's camera pill is grown (a live activity). */
+  live: Spring;
   raf: number;
   last: number;
   prev: Kind;
@@ -146,6 +150,7 @@ export function Island({
   down = false,
   highlight = 1,
   hover = -1,
+  live = false,
   instant = false,
 }: {
   state: IslandState;
@@ -163,6 +168,12 @@ export function Island({
   highlight?: 0 | 1 | 2;
   /** Which question option the pointer is over (-1: none). */
   hover?: number;
+  /**
+   * macOS's grown camera pill (a live activity: the mic in a call, a recording): the pill widens and
+   * shows its dot, the clear zone widens with it and the wings move out, spring-animated. Only the
+   * sleeping and compact islands follow it (the app's popups don't change).
+   */
+  live?: boolean;
   /** Skips every animation (a frozen frame, reduced motion). */
   instant?: boolean;
 }) {
@@ -170,7 +181,7 @@ export function Island({
   const cx = E / 2;
   const cxRef = useRef(cx);
   cxRef.current = cx;
-  const target = shapeOf(state, E);
+  const target = shapeOf(state, E, live);
   const kind = state.kind;
 
   const blackRef = useRef<HTMLDivElement>(null);
@@ -178,6 +189,10 @@ export function Island({
   const wingLRef = useRef<HTMLDivElement>(null);
   const wingRRef = useRef<HTMLDivElement>(null);
   const bounceRef = useRef<HTMLDivElement>(null);
+  const idleLRef = useRef<HTMLDivElement>(null);
+  const idleRRef = useRef<HTMLDivElement>(null);
+  const pillRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
   const eng = useRef<Engine | null>(null);
   const initial = useRef("");
   if (!eng.current) {
@@ -186,6 +201,7 @@ export function Island({
       wingL: new Spring(1),
       wingR: new Spring(1),
       bounce: new Spring(1),
+      live: new Spring(live ? 1 : 0),
       raf: 0,
       last: 0,
       prev: kind,
@@ -198,13 +214,31 @@ export function Island({
     const clip = insetOf(e.shape.rect, cxRef.current);
     if (blackRef.current) blackRef.current.style.clipPath = clip;
     if (shadowRef.current) shadowRef.current.style.clipPath = clip;
-    const wing = (el: HTMLDivElement | null, w: number, dx: number) => {
+    // A grown pill pushes the wings out (and a hair up: the row is taller and starts higher).
+    const lv = e.live.x;
+    const dy = -0.75 * lv;
+    const wing = (el: HTMLDivElement | null, w: number, dx: number, out: number) => {
       if (!el) return;
-      el.style.transform = `translateX(${(1 - w) * dx}px)`;
+      el.style.transform = `translate(${(1 - w) * dx + out * lv}px, ${dy}px)`;
       el.style.opacity = String(Math.min(1, Math.max(0, w * 1.6)));
     };
-    wing(wingLRef.current, e.wingL.x, 36);
-    wing(wingRRef.current, e.wingR.x, -36);
+    wing(wingLRef.current, e.wingL.x, 36, -LIVE.shift);
+    wing(wingRRef.current, e.wingR.x, -36, LIVE.shift);
+    const slide = (el: HTMLDivElement | null, x: number) => {
+      if (el) el.style.transform = `translate(${x * lv}px, ${dy}px)`;
+    };
+    slide(idleLRef.current, -LIVE.pill.left);
+    slide(idleRRef.current, LIVE.pill.right);
+    const pill = pillRef.current;
+    if (pill) {
+      const P = LIVE.pill;
+      const cx = cxRef.current;
+      pill.style.left = `${cx - PILL.w / 2 - P.left * lv}px`;
+      pill.style.width = `${PILL.w + (P.left + P.right) * lv}px`;
+      pill.style.top = `${PILL.top - P.rise * lv}px`;
+      pill.style.height = `${PILL.h + (P.rise + P.drop) * lv}px`;
+    }
+    if (dotRef.current) dotRef.current.style.opacity = String(Math.min(1, Math.max(0, (lv - 0.35) * 1.6)));
     if (bounceRef.current) bounceRef.current.style.transform = `scale(${e.bounce.x})`;
   }
 
@@ -216,8 +250,9 @@ export function Island({
     e.wingL.step(dt);
     e.wingR.step(dt);
     e.bounce.step(dt);
+    e.live.step(dt);
     write();
-    if (e.shape.resting && e.wingL.resting && e.wingR.resting && e.bounce.resting) {
+    if (e.shape.resting && e.wingL.resting && e.wingR.resting && e.bounce.resting && e.live.resting) {
       e.raf = 0;
       e.last = 0;
     } else e.raf = requestAnimationFrame(frame);
@@ -228,7 +263,7 @@ export function Island({
   }
 
   // A new state: the shape springs to it (or jumps, when nothing may move).
-  const signature = `${kind}|${cx}|${target.l}|${target.r}|${target.h}`;
+  const signature = `${kind}|${cx}|${target.l}|${target.r}|${target.top}|${target.h}`;
   useLayoutEffect(() => {
     const e = eng.current!;
     const prev = e.prev;
@@ -238,6 +273,7 @@ export function Island({
       e.shape.jump(target);
       e.wingL.jump(1);
       e.wingR.jump(1);
+      e.live.jump(live ? 1 : 0);
       write();
       return;
     }
@@ -250,17 +286,31 @@ export function Island({
       write();
       timers.push(window.setTimeout(() => (e.wingL.to(1, SPRINGS.wing), kick()), delay));
       timers.push(window.setTimeout(() => (e.wingR.to(1, SPRINGS.wing), kick()), delay + 40));
+    } else if (kind === "compact" && (e.wingL.target < 1 || e.wingR.target < 1)) {
+      // A change that came before the delayed reveal fired cleared its timers: reveal now, never leave empty wings.
+      e.wingL.to(1, SPRINGS.wing);
+      e.wingR.to(1, SPRINGS.wing);
     }
     kick();
     return () => timers.forEach(window.clearTimeout);
   }, [signature, instant]);
 
+  // macOS's pill grows or shrinks: the wings move with the same spring as a resize.
+  useLayoutEffect(() => {
+    const e = eng.current!;
+    if (instant) e.live.jump(live ? 1 : 0);
+    else e.live.to(live ? 1 : 0, SPRINGS.resize);
+    kick();
+    write();
+  }, [live, instant]);
+
   // Attention: the whole island pops to 1.07 and settles back, from the middle of the pill.
   const seenBounce = useRef(bounce);
   useEffect(() => {
-    if (bounce === seenBounce.current) return;
+    // Only a new bounce plays: a timeline that loops resets its counter, which is no attention.
+    const fresh = bounce > seenBounce.current;
     seenBounce.current = bounce;
-    if (instant) return;
+    if (!fresh || instant) return;
     const e = eng.current!;
     e.bounce.to(1.07, SPRINGS.bounce);
     kick();
@@ -316,7 +366,7 @@ export function Island({
           instant={instant}
           style={{ left: cx - 63, top: ROW.top, width: 126, height: ROW.h }}
         >
-          <IdleBody bootAt={bootAt} />
+          <IdleBody bootAt={bootAt} leftRef={idleLRef} rightRef={idleRRef} />
         </Layer>
         <Layer
           active={kind === "compact"}
@@ -331,6 +381,7 @@ export function Island({
             bell={c.bell}
             sessions={c.sessions}
             bootAt={bootAt}
+            clean={c.clean}
             leftRef={wingLRef}
             rightRef={wingRRef}
           />
@@ -354,7 +405,7 @@ export function Island({
             {body}
           </Layer>
         ))}
-        <CameraPill cx={cx} />
+        <CameraPill cx={cx} pillRef={pillRef} dotRef={dotRef} />
       </div>
     </div>
   );

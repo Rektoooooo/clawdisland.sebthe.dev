@@ -28,10 +28,30 @@ const GLYPH_COLS: Partial<Record<MoodId, number>> = {
   signIn: 3,
 };
 export const glyphWidth = (mood: MoodId) => (GLYPH_COLS[mood] ?? 0) * 2.2;
-/** Clawd (7 × 2.3), the glyph and the status, 8pt apart. */
-export const compactLeftContent = (mood: MoodId) => 7 * 2.3 + 8 + glyphWidth(mood) + 8 + STATUS_MIN;
+/** Clawd (7 × 2.3), the glyph and the status, 8pt apart; the Clean pill is Clawd alone. */
+export const compactLeftContent = (mood: MoodId, clean = false) =>
+  clean ? 7 * 2.3 : 7 * 2.3 + 8 + glyphWidth(mood) + 8 + STATUS_MIN;
 /** Left half of a compact island, from the camera's centre. */
-export const compactLeft = (mood: MoodId) => CLEAR_HALF + 24 + compactLeftContent(mood);
+export const compactLeft = (mood: MoodId, clean = false) => CLEAR_HALF + 24 + compactLeftContent(mood, clean);
+
+/**
+ * While macOS shows a live activity (the mic in a call, a recording) its camera pill grows and draws
+ * on top, so the wings move out to stay clear of it (Geometry.swift: `liveClearZone` 149pt = 2 × 74.5,
+ * measured with the Teams mic on), and the island's row grows with the pill: 4.5pt up and 2.5pt down
+ * (the app's `liveActivityRise` / `liveActivityDrop`).
+ */
+export const LIVE = {
+  /** Half the clear zone while the pill is grown. */
+  clearHalf: 74.5,
+  /** How far each wing moves out. */
+  shift: 74.5 - CLEAR_HALF,
+  /** The island's row while the pill is grown (top 8.5 − 4.5, height 31 + 7). */
+  row: { top: 4, h: 38 },
+  /** The grown pill: 28pt wider on the left, 35pt on the right, from the capture of a real one. */
+  pill: { left: 28, right: 35, rise: 4.5, drop: 2.5 },
+  /** The sleeping capsule beside a grown pill: half-widths left and right of the camera's centre. */
+  idle: { l: PILL.w / 2 + 28 + 8 + 7 * 2 + 12, r: PILL.w / 2 + 35 + 8 + 14 + 12 },
+} as const;
 /** Where the right wing starts, from the camera's centre. */
 export const RIGHT_START = 47.5;
 export const IDLE_HALF = 63; // pill + 68pt, so 63 each side of the centre
@@ -44,7 +64,8 @@ export const SWITCHER_H = 234.5;
 /** The tallest popup: the island's box is this high. */
 export const MAX_H = PLAN_H;
 
-export type Compact = { mood: MoodId; text: string; bell: number; sessions: number };
+/** `clean` is the Clean pill style (Settings › Display › Pill): just Clawd and a bare session count. */
+export type Compact = { mood: MoodId; text: string; bell: number; sessions: number; clean?: boolean };
 
 /** `hidden` is the camera alone, before the island has popped out (launch). */
 export type IslandState =
@@ -61,26 +82,34 @@ export type Kind = IslandState["kind"];
 
 const CHIP_W = (n: number) => (n === 1 ? 37 : 37.5);
 const SESSIONS_W = (n: number) => (n === 1 ? 51 : 57.5);
+/** Clean: only the number, in 11.5pt bold. */
+const SESSIONS_CLEAN_W = 7;
 
 /** Right half of a compact island: the bell chip and the session count, 14pt of padding after them. */
-export function compactRight(s: Pick<Compact, "bell" | "sessions">) {
-  const parts = [s.bell > 0 ? CHIP_W(s.bell) : 0, s.sessions > 0 ? SESSIONS_W(s.sessions) : 0].filter(Boolean);
+export function compactRight(s: Pick<Compact, "bell" | "sessions" | "clean">) {
+  const sessions = s.clean ? SESSIONS_CLEAN_W : SESSIONS_W(s.sessions);
+  const parts = [s.bell > 0 ? CHIP_W(s.bell) : 0, s.sessions > 0 ? sessions : 0].filter(Boolean);
   const content = parts.reduce((a, b) => a + b, 0) + (parts.length - 1 > 0 ? 8 : 0);
   return content > 0 ? RIGHT_START + content + 14 : IDLE_HALF;
 }
 
 /** The black shape of a state: extents from the camera centre, the top edge, a height and a radius. */
-export function shapeOf(s: IslandState, expandedW: number): Rect {
-  const top = ROW.top;
+export function shapeOf(s: IslandState, expandedW: number, live = false): Rect {
+  const row = live && (s.kind === "idle" || s.kind === "compact") ? LIVE.row : ROW;
+  const top = row.top;
   const popup = (h: number): Rect => ({ l: expandedW / 2, r: expandedW / 2, top, h, radius: EXPANDED_RADIUS });
   switch (s.kind) {
     // Entirely behind the camera pill.
     case "hidden":
       return { l: 21, r: 21, top: PILL.top + 4, h: PILL.h - 8, radius: 11 };
     case "idle":
-      return { l: IDLE_HALF, r: IDLE_HALF, top, h: ROW.h, radius: ROW.h / 2 };
-    case "compact":
-      return { l: compactLeft(s.mood), r: compactRight(s), top, h: ROW.h, radius: ROW.h / 2 };
+      return live
+        ? { l: LIVE.idle.l, r: LIVE.idle.r, top, h: row.h, radius: row.h / 2 }
+        : { l: IDLE_HALF, r: IDLE_HALF, top, h: row.h, radius: row.h / 2 };
+    case "compact": {
+      const out = live ? LIVE.shift : 0;
+      return { l: compactLeft(s.mood, s.clean) + out, r: compactRight(s) + out, top, h: row.h, radius: row.h / 2 };
+    }
     case "permission":
       return popup(PERMISSION_H);
     case "question":

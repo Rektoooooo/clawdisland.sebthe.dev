@@ -1,4 +1,4 @@
-import { ledNow } from "../../components/led";
+import { stateAtOf, type Patch as PatchOf } from "../../lib/useTimeline";
 import type { Glow, IslandState } from "./metrics";
 
 export type Caption = { text: string; tone: Exclude<Glow, "none"> };
@@ -41,9 +41,7 @@ export const INITIAL: S = {
   term: 0,
 };
 
-/** What a patch may need to know: the LED clock at the moment it fires (frozen frames know it too). */
-export type Env = { now: number };
-type Patch = Partial<S> | ((env: Env, s: S) => Partial<S>);
+type Patch = PatchOf<S>;
 
 /** Matches the cursor's transition, so a press never starts before the cursor has arrived. */
 export const MOVE_MS = 1000;
@@ -128,15 +126,4 @@ export const LOOP_MS = L + 18000;
 export const PERMISSION_MS = L + 5600;
 
 /** The state at `t` ms: every patch up to then, in order (what a frozen frame or a resume shows). */
-export function stateAt(t: number): S {
-  let s = INITIAL;
-  for (const [ms, patch] of TIMELINE) {
-    if (ms > t) continue;
-    s = { ...s, ...(typeof patch === "function" ? patch({ now: ms / 1000 }, s) : patch) };
-  }
-  return s;
-}
-
-/** A patch's changes, with the live LED clock. */
-export const resolve = (patch: Patch, s: S): Partial<S> =>
-  typeof patch === "function" ? patch({ now: ledNow() }, s) : patch;
+export const stateAt = (t: number): S => stateAtOf(TIMELINE, INITIAL, t);

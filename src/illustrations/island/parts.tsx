@@ -1,6 +1,6 @@
 import { Archive, TriangleAlert } from "lucide-react";
 import type { ReactNode, Ref } from "react";
-import { Clawd, Glyph, SleepZ } from "../../components/led";
+import { Clawd, Glyph, LedGrid, SleepZ, type MoodId } from "../../components/led";
 import { IDLE_HALF, PILL, RIGHT_START, ROW, STATUS_MIN, compactLeft, type Compact } from "./metrics";
 
 /**
@@ -66,14 +66,45 @@ export function Starburst({ size = 15 }: { size?: number }) {
   );
 }
 
-/** The camera pill the island hugs: black, with the lens. Drawn over everything, as macOS does. */
-export function CameraPill({ cx, top = PILL.top }: { cx: number; top?: number }) {
+/**
+ * The camera pill the island hugs: black, with the lens. Drawn over everything, as macOS does. While a
+ * live activity runs, macOS grows it (a green dot); Island.tsx drives its geometry
+ * through `pillRef` and `dotRef` (`data-system-pill`: the app's captures have no macOS pill in them).
+ */
+export function CameraPill({
+  cx,
+  top = PILL.top,
+  pillRef,
+  dotRef,
+}: {
+  cx: number;
+  top?: number;
+  pillRef?: Ref<HTMLDivElement>;
+  dotRef?: Ref<HTMLSpanElement>;
+}) {
   return (
     <div
+      ref={pillRef}
       aria-hidden="true"
+      data-system-pill
       className="pointer-events-none absolute rounded-full bg-black"
       style={{ left: cx - PILL.w / 2, top, width: PILL.w, height: PILL.h }}
-    ></div>
+    >
+      <span
+        ref={dotRef}
+        className="absolute rounded-full"
+        style={{
+          width: 6,
+          height: 6,
+          right: 14.5,
+          top: "50%",
+          marginTop: -3,
+          background: T.green,
+          boxShadow: "0 0 5px rgb(48 209 88 / 0.7)",
+          opacity: 0,
+        }}
+      />
+    </div>
   );
 }
 
@@ -107,6 +138,7 @@ export function CompactBody({
   bell,
   sessions,
   bootAt,
+  clean = false,
   leftRef,
   rightRef,
 }: Partial<Compact> &
@@ -123,18 +155,22 @@ export function CompactBody({
       <div
         ref={leftRef}
         className="absolute flex items-center gap-2 will-change-transform"
-        style={{ left: cx - compactLeft(mood) + 13.75, top: -1, height: ROW.h }}
+        style={{ left: cx - compactLeft(mood, clean) + 13.75, top: -1, height: ROW.h }}
       >
         <Clawd mood={mood} pixel={2.3} bootAt={bootAt} />
-        <Glyph mood={mood} pixel={2.2} />
-        <span
-          className="overflow-visible text-[11.5px] leading-none font-semibold whitespace-nowrap"
-          style={{ minWidth: STATUS_MIN, color: T.textPrimary }}
-        >
-          <span key={text} className="island-push">
-            {text}
-          </span>
-        </span>
+        {!clean && (
+          <>
+            <Glyph mood={mood} pixel={2.2} />
+            <span
+              className="overflow-visible text-[11.5px] leading-none font-semibold whitespace-nowrap"
+              style={{ minWidth: STATUS_MIN, color: T.textPrimary }}
+            >
+              <span key={text} className="island-push">
+                {text}
+              </span>
+            </span>
+          </>
+        )}
       </div>
       <div
         ref={rightRef}
@@ -147,7 +183,7 @@ export function CompactBody({
             <b className="font-bold" style={{ color: T.textPrimary }}>
               {n}
             </b>
-            {n === 1 ? " session" : " sessions"}
+            {clean ? "" : n === 1 ? " session" : " sessions"}
           </span>
         )}
       </div>
@@ -155,14 +191,31 @@ export function CompactBody({
   );
 }
 
-/** The sleeping capsule: Clawd gray at 12pt from the left, Zs after the camera. */
-export function IdleBody({ l = IDLE_HALF, bootAt }: { l?: number; bootAt?: number }) {
+/**
+ * The sleeping capsule: Clawd gray at 12pt from the left, Zs after the camera. Beside a grown pill (`live`)
+ * both sit further out; Island.tsx slides them with `leftRef` / `rightRef`.
+ */
+export function IdleBody({
+  l = IDLE_HALF,
+  bootAt,
+  leftRef,
+  rightRef,
+}: {
+  l?: number;
+  bootAt?: number;
+  leftRef?: Ref<HTMLDivElement>;
+  rightRef?: Ref<HTMLDivElement>;
+}) {
   return (
     <>
-      <div className="absolute flex items-center" style={{ left: 12, top: 0, height: ROW.h }}>
+      <div ref={leftRef} className="absolute flex items-center" style={{ left: 12, top: 0, height: ROW.h }}>
         <Clawd mood="sleeping" pixel={2} bootAt={bootAt} />
       </div>
-      <div className="absolute flex items-center" style={{ left: l + PILL.w / 2 + 8 - 1, top: 0, height: ROW.h }}>
+      <div
+        ref={rightRef}
+        className="absolute flex items-center"
+        style={{ left: l + PILL.w / 2 + 8 - 1, top: 0, height: ROW.h }}
+      >
         <SleepZ pixel={1.8} />
       </div>
     </>
@@ -172,7 +225,7 @@ export function IdleBody({ l = IDLE_HALF, bootAt }: { l?: number; bootAt?: numbe
 /* ---- expanded ----------------------------------------------------------------------------- */
 
 /** SF Mono as SwiftUI sets it advances a touch wider (0.616em) than Chrome's ui-monospace (0.6em). */
-const MONO = "font-system-mono tracking-[0.016em]";
+export const MONO = "font-system-mono tracking-[0.016em]";
 const CODE = MONO;
 
 export function Header({ children, right, gap = 8 }: { children: ReactNode; right: ReactNode; gap?: number }) {
@@ -297,7 +350,7 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
   );
 }
 
-function Usage({ label, pct, color, reset }: { label: string; pct: string; color: string; reset: string }) {
+export function Usage({ label, pct, color, reset }: { label: string; pct: string; color: string; reset: string }) {
   return (
     <span className="inline-flex gap-[5px]">
       <span style={{ color: T.usageLabel }}>{label}</span>
@@ -308,7 +361,7 @@ function Usage({ label, pct, color, reset }: { label: string; pct: string; color
 }
 
 /** gearshape.fill, 13pt. */
-function Gear() {
+export function Gear() {
   return (
     <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
       <path
@@ -320,7 +373,7 @@ function Gear() {
 }
 
 /** speaker.wave.2.fill, 12pt. */
-function Speaker() {
+export function Speaker() {
   return (
     <svg width="14" height="12" viewBox="0 0 14 12" fill="currentColor" aria-hidden="true">
       <path d="M1 4h2.200L6.300 1.300a.5.5 0 0 1 .8.400v8.600a.5.5 0 0 1-.8.400L3.200 8H1a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Z" />
@@ -335,8 +388,31 @@ function Speaker() {
   );
 }
 
+/**
+ * StayAwake's state in the open island's header (StayAwakeIndicator): its creature in the island's LED
+ * style, awake in coral with a green "on" light, then a label ("Awake", "Sleeps in 4:12").
+ */
+export function StayAwake({ label, pixel = 1.9 }: { label: string; pixel?: number }) {
+  return (
+    <span className="flex items-center gap-[5px] pr-1" style={{ color: T.coral }}>
+      <span className="flex items-center gap-[3px]">
+        <Clawd mood="idle" pixel={pixel} color={T.coral} />
+        <LedGrid
+          levels={[
+            [1, 1],
+            [1, 1],
+          ]}
+          pixel={1.6}
+          color={T.green}
+        />
+      </span>
+      <span className="text-[11px] leading-none font-semibold whitespace-nowrap tabular-nums">{label}</span>
+    </span>
+  );
+}
+
 /** The pill-row header of the session list and the completion card: Claude's spark and usage, per-model limits, speaker, gear. */
-function UsageHeader() {
+export function UsageHeader({ stay }: { stay?: string }) {
   return (
     <Header
       right={
@@ -346,6 +422,7 @@ function UsageHeader() {
             <span style={{ color: T.usageOK }}>0%</span>
             <span style={{ color: T.usageReset, fontWeight: 500 }}>2d16h</span>
           </span>
+          {stay && <StayAwake label={stay} />}
           <span className="flex size-6 items-center justify-center" style={{ color: T.textSecondary }}>
             <Speaker />
           </span>
@@ -698,16 +775,16 @@ export function SwitcherBody({ at = 1 }: { at?: 0 | 1 | 2 }) {
   );
 }
 
-function SwitcherRow({
+export function SwitcherRow({
   mood,
   title,
   time,
-  lit,
+  lit = false,
 }: {
-  mood: "working" | "done";
+  mood: MoodId;
   title: string;
   time: string;
-  lit: boolean;
+  lit?: boolean;
 }) {
   return (
     <div

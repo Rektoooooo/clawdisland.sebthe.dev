@@ -50,8 +50,9 @@ export function Story() {
       const vh = window.innerHeight;
       const desktop = window.matchMedia("(min-width: 1024px)").matches;
       const sticky = stickyRef.current?.getBoundingClientRect();
-      // The reading line: the middle of the free space (beside the screen on desktop, under it on a phone).
-      const line = desktop || !sticky ? vh * 0.5 : (sticky.bottom + vh) / 2;
+      // The reading line: the middle of the free space (under the 56px nav, beside the screen on desktop;
+      // under the screen on a phone), the same line the desktop stage is centred on.
+      const line = desktop || !sticky ? (56 + vh) / 2 : (sticky.bottom + vh) / 2;
       const rects = chapterRefs.current.map((el) => el?.getBoundingClientRect());
       let chapter = 0;
       let p = 0;
@@ -123,58 +124,65 @@ export function Story() {
             ref={stickyRef}
             className="sticky top-14 z-20 -mx-4 border-b border-white/6 bg-background px-3 pt-3 pb-2 sm:-mx-6 sm:px-6 lg:static lg:z-auto lg:col-start-2 lg:row-start-1 lg:mx-0 lg:border-0 lg:bg-transparent lg:px-0 lg:pt-0"
           >
-            <div id="story-stage" ref={stageRef} className="relative lg:sticky lg:top-[max(88px,calc(50vh-235px))]">
-              <MoodGlow
-                glow={glow}
-                className="absolute top-[-4rem] left-1/2 -z-10 h-[30rem] w-[44rem] max-w-[200%] -translate-x-1/2"
-                alpha={0.22}
-                shape="ellipse 50% 50% at 50% 40%"
-              />
-              <MacBook
-                variant="story"
-                glow={glow}
-                label="Clawd Island on a MacBook, changing with each chapter: working states, a permission, a question and a plan, a completion card, the session switcher and the sleeping island."
-              >
-                {(g: StageGeometry) => (
-                  <LedClock.Provider value={{ frozenAt: frozen ? 0.7 : undefined, paused: !onScreen }}>
-                    <Desktop g={g} typed={step.term > 0 ? PROMPT.length : 0} term={step.term} dim={0.85} crossfade />
-                    <Island
-                      state={step.island}
-                      scale={g.S}
-                      expandedW={g.E}
-                      left={g.left}
-                      bounce={bounce}
-                      highlight={step.highlight}
-                      hover={step.hover}
-                      instant={instant}
-                    />
-                  </LedClock.Provider>
-                )}
-              </MacBook>
-              <div className="mt-3 md:mt-4">
-                <Caption caption={step.caption} />
-                <ol className="mx-auto mt-1 flex max-w-[22rem] gap-1.5" aria-label="Chapters">
-                  {CHAPTERS.map((c, i) => (
-                    <li key={c.title} className="flex-1">
-                      <a
-                        href={`#story-ch-${i + 1}`}
-                        aria-label={`Chapter ${i + 1}: ${c.title}`}
-                        aria-current={i === at.chapter ? "step" : undefined}
-                        className="block py-2"
-                      >
-                        <span className="block h-[3px] overflow-hidden rounded-full bg-white/12">
-                          <span
-                            ref={(el) => {
-                              fillRefs.current[i] = el;
-                            }}
-                            className="block h-full origin-left bg-ink/80"
-                            style={{ transform: `scaleX(${i < at.chapter ? 1 : i === at.chapter ? 0.5 : 0})` }}
-                          />
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ol>
+            {/* On desktop the stage is centred in the viewport under the nav, on the same line as the chapter text. */}
+            <div
+              id="story-stage"
+              ref={stageRef}
+              className="relative lg:sticky lg:top-14 lg:flex lg:h-[calc(100svh-3.5rem)] lg:flex-col lg:justify-center"
+            >
+              <div className="relative">
+                <MoodGlow
+                  glow={glow}
+                  className="absolute top-[-4rem] left-1/2 -z-10 h-[30rem] w-[44rem] max-w-[200%] -translate-x-1/2"
+                  alpha={0.22}
+                  shape="ellipse 50% 50% at 50% 40%"
+                />
+                <MacBook
+                  variant="story"
+                  glow={glow}
+                  label="Clawd Island on a MacBook, changing with each chapter: working states, a permission, a question and a plan, a completion card, the session switcher and the sleeping island."
+                >
+                  {(g: StageGeometry) => (
+                    <LedClock.Provider value={{ frozenAt: frozen ? 0.7 : undefined, paused: !onScreen }}>
+                      <Desktop g={g} typed={step.term > 0 ? PROMPT.length : 0} term={step.term} dim={0.85} />
+                      <Island
+                        state={step.island}
+                        scale={g.S}
+                        expandedW={g.E}
+                        left={g.left}
+                        bounce={bounce}
+                        highlight={step.highlight}
+                        hover={step.hover}
+                        instant={instant}
+                      />
+                    </LedClock.Provider>
+                  )}
+                </MacBook>
+                <div className="mt-3 md:mt-4">
+                  <Caption caption={step.caption} />
+                  <ol className="mx-auto mt-1 flex max-w-[22rem] gap-1.5" aria-label="Chapters">
+                    {CHAPTERS.map((c, i) => (
+                      <li key={c.title} className="flex-1">
+                        <a
+                          href={`#story-ch-${i + 1}`}
+                          aria-label={`Chapter ${i + 1}: ${c.title}`}
+                          aria-current={i === at.chapter ? "step" : undefined}
+                          className="block py-2"
+                        >
+                          <span className="block h-[3px] overflow-hidden rounded-full bg-white/12">
+                            <span
+                              ref={(el) => {
+                                fillRefs.current[i] = el;
+                              }}
+                              className="block h-full origin-left bg-ink/80"
+                              style={{ transform: `scaleX(${i < at.chapter ? 1 : i === at.chapter ? 0.5 : 0})` }}
+                            />
+                          </span>
+                        </a>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
               </div>
             </div>
           </div>

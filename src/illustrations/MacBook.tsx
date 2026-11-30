@@ -28,6 +28,9 @@ const LAYOUTS = {
   hero: { W: 1100, H: 660, S: 1.35, E: 648, fade: 0.2 },
   story: { W: 680, H: 370, S: 0.97, E: 648, fade: 0.2 },
   phone: { W: 560, H: 380, S: 1.08, E: 520, fade: 0.14 },
+  /** The closing strip: just the top of the screen, large, and a long dissolve. The island is compact only. */
+  closing: { W: 1280, H: 236, S: 1.6, E: 648, fade: 0.52 },
+  closingPhone: { W: 372, H: 150, S: 1, E: 372, fade: 0.46 },
 } as const satisfies Record<string, StageLayout>;
 
 export type StageGeometry = {
@@ -48,7 +51,7 @@ const MENU_W = [56, 36, 30, 34, 52, 34];
 const MENU_GAP = 18;
 
 /** Monochrome status glyphs, drawn in points (13pt text beside them). */
-function Glyphs() {
+export function Glyphs() {
   const c = "rgb(255 255 255 / 0.88)";
   return (
     <>
@@ -92,15 +95,29 @@ function Glyphs() {
  * The menu bar of a Mac with a camera housing: 40pt tall, the island row sitting centred in it. Drawn in
  * points and scaled by the island's own scale `S`, so bar, text and island keep their real proportions.
  */
-function Menus({ w, S }: { w: number; S: number }) {
+export function MenuBar({
+  w,
+  S,
+  titles = true,
+  status = true,
+  className = "",
+}: {
+  w: number;
+  S: number;
+  /** The app's menu titles at the left. */
+  titles?: boolean;
+  /** The status glyphs and the clock at the right. */
+  status?: boolean;
+  className?: string;
+}) {
   // Titles stop short of the island's compact left wing.
-  const room = w / S / 2 - 190;
+  const room = titles ? w / S / 2 - 190 : -1;
   let used = 14 + MENU_W[0];
   const shown = used > room ? 0 : 1 + MENUS.filter((_, i) => (used += MENU_GAP + MENU_W[i + 1]) <= room).length;
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-x-0 top-0 overflow-hidden border-b border-white/[0.08] bg-black/35 backdrop-blur-md"
+      className={`absolute inset-x-0 top-0 overflow-hidden border-b border-white/[0.08] bg-black/35 backdrop-blur-md ${className}`}
       style={{ height: 40 * S }}
     >
       <div
@@ -113,17 +130,19 @@ function Menus({ w, S }: { w: number; S: number }) {
             <span key={m}>{m}</span>
           ))}
         </span>
-        <span className="flex items-center gap-[14px]">
-          <Glyphs />
-          <span>Tue 9:41</span>
-        </span>
+        {status && (
+          <span className="flex items-center gap-[14px]">
+            <Glyphs />
+            <span>Tue 9:41</span>
+          </span>
+        )}
       </div>
     </div>
   );
 }
 
 /** The aurora: layered radial gradients, no dots. */
-const AURORA = [
+export const AURORA = [
   "radial-gradient(52% 58% at 80% 6%, rgb(74 112 255 / 0.55), transparent 72%)",
   "radial-gradient(50% 62% at 18% 12%, rgb(128 72 226 / 0.5), transparent 74%)",
   "radial-gradient(40% 46% at 54% 0%, rgb(217 119 87 / 0.36), transparent 72%)",
@@ -139,7 +158,7 @@ export function MacBook({
   children,
   className = "",
 }: {
-  variant: "hero" | "story";
+  variant: "hero" | "story" | "closing";
   glow: Glow;
   /** Rises into place on load: opacity and translate, about a second, a soft ease. */
   rise?: boolean;
@@ -167,9 +186,13 @@ export function MacBook({
       ? screenW >= 740
         ? LAYOUTS.hero
         : LAYOUTS.phone
-      : screenW >= 520
-        ? LAYOUTS.story
-        : LAYOUTS.phone;
+      : variant === "closing"
+        ? screenW >= 640
+          ? LAYOUTS.closing
+          : LAYOUTS.closingPhone
+        : screenW >= 520
+          ? LAYOUTS.story
+          : LAYOUTS.phone;
   const k = Math.min(1, screenW / Math.max(layout.W, layout.E * layout.S + 16));
   const w = screenW / k;
   const screenH = layout.H * k;
@@ -180,7 +203,7 @@ export function MacBook({
   return (
     <div
       ref={ref}
-      className={`relative mx-auto w-full ${variant === "hero" ? "max-w-[1240px]" : "max-w-[1100px]"} ${className}`}
+      className={`relative mx-auto w-full ${variant === "story" ? "max-w-[1100px]" : "max-w-[1240px]"} ${className}`}
     >
       <div
         role="img"
@@ -229,7 +252,7 @@ export function MacBook({
                 className="pointer-events-none absolute top-0 left-0 origin-top-left select-none"
                 style={{ width: w, height: layout.H, transform: `scale(${k})` }}
               >
-                <Menus w={w} S={layout.S} />
+                <MenuBar w={w} S={layout.S} status={w / layout.S > 420} />
                 {children(geo)}
               </div>
             </div>
