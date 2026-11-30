@@ -218,3 +218,40 @@
 .caption-in {
   animation: caption-in 420ms var(--ease-out-soft) both;
 }
+/* The caption line being replaced: drifts up and out while the new one rises in (see Caption.tsx). */
+@keyframes caption-out {
+  to {
+    opacity: 0;
+    transform: translateY(-4px);
+    filter: blur(2px);
+  }
+}
+.caption-out {
+  animation: caption-out 160ms ease-out both;
+}
+
+/* Hero backdrop clouds: slow drifts, transform only (see illustrations/HeroBackdrop.tsx). */
+@keyframes cloud-a {
+  from {
+    transform: translate3d(-6%, 4%, 0) scale(0.92);
+  }
+  to {
+    transform: translate3d(8%, -6%, 0) scale(1.08);
+  }
+}
+@keyframes cloud-b {
+  from {
+    transform: translate3d(5%, -3%, 0) scale(1.05);
+  }
+  to {
+    transform: translate3d(-9%, 6%, 0) scale(0.9);
+  }
+}
+@keyframes cloud-c {
+  from {
+    transform: translate3d(7%, 5%, 0) scale(0.95);
+  }
+  to {
+    transform: translate3d(-7%, -5%, 0) scale(1.1);
+  }
+}

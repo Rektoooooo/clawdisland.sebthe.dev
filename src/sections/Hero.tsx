@@ -3,11 +3,13 @@ import { Actions } from "../components/Buttons";
 import { Container } from "../components/layout";
 import { ChevronRight } from "../components/typography";
 import { GITHUB, MACOS_LINE } from "../lib/links";
+import { HeroBackdrop } from "../illustrations/HeroBackdrop";
 import { HeroStage } from "../illustrations/HeroStage";
 
 export function Hero() {
   return (
     <div id="top" className="relative isolate overflow-hidden border-b border-white/6">
+      <HeroBackdrop />
       <HeroNav />
       <Container>
         <header className="flex flex-col items-center pt-10 pb-9 text-center max-sm:items-start max-sm:text-left md:pt-14 md:pb-11 xl:pt-16">
@@ -25,13 +27,13 @@ export function Hero() {
             style={{ animationDelay: "160ms" }}
             className="max-w-5xl animate-fade-up font-display text-[2.9rem] leading-[1.02] font-[450] tracking-[-0.045em] text-ink sm:text-6xl md:text-7xl lg:text-[4.5rem] xl:text-[5rem]"
           >
-            Claude Code, live in your notch.
+            Claude Code, live in your Dynamic Island.
           </h1>
           <p
             style={{ animationDelay: "240ms" }}
             className="mt-5 max-w-2xl animate-fade-up text-base text-muted-foreground md:mt-6 md:text-xl md:leading-8"
           >
-            A Dynamic Island for your Claude Code sessions. Watch them work, answer what they ask, and get back to them
+            It sits around your MacBook's camera. Watch your sessions work, answer what they ask, and get back to them
             in one move.
           </p>
           <div style={{ animationDelay: "320ms" }} className="mt-7 w-full animate-fade-up">
