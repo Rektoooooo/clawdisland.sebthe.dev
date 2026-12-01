@@ -256,7 +256,7 @@ const DIFF_STYLE = {
   add: { bg: "rgb(48 209 88 / 0.14)", fg: "#7ee787", sign: "+" },
 } as const;
 
-function ActionButton({
+export function ActionButton({
   label,
   hint,
   primary,
