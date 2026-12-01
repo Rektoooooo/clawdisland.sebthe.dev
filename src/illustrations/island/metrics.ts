@@ -74,7 +74,8 @@ export type Compact = { mood: MoodId; text: string; bell: number; sessions: numb
 /** `hidden` is the camera alone, before the island has popped out (launch). */
 export type IslandState =
   | { kind: "hidden" }
-  | { kind: "idle" }
+  /** `awake`: the same capsule with Clawd's Idle mood (awake, glancing around) and no Zs. */
+  | { kind: "idle"; awake?: boolean }
   | ({ kind: "compact" } & Compact)
   | { kind: "permission" }
   | { kind: "question" }

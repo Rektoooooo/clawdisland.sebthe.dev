@@ -33,7 +33,8 @@ const compact = (mood: MoodId, text: string, bell: number, sessions: number): Is
 });
 const STATE: Record<MoodId, IslandState> = {
   sleeping: { kind: "idle" },
-  idle: { kind: "idle" },
+  // Awake with nothing to do: the capsule with the Idle Clawd and no Zs (those are Sleeping's).
+  idle: { kind: "idle", awake: true },
   thinking: compact("thinking", "Thinking", 0, 1),
   working: compact("working", "Running", 0, 1),
   writing: compact("writing", "Writing", 0, 1),

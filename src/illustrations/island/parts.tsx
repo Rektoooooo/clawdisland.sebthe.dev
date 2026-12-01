@@ -193,28 +193,31 @@ export function CompactBody({
 
 /**
  * The sleeping capsule: Clawd gray at 12pt from the left, Zs after the camera. Beside a grown pill (`live`)
- * both sit further out; Island.tsx slides them with `leftRef` / `rightRef`.
+ * both sit further out; Island.tsx slides them with `leftRef` / `rightRef`. `awake` shows the Idle mood
+ * instead (Meet Clawd): Clawd glancing around, and no Zs, which belong to Sleeping.
  */
 export function IdleBody({
   l = IDLE_HALF,
   bootAt,
+  awake = false,
   leftRef,
   rightRef,
 }: {
   l?: number;
   bootAt?: number;
+  awake?: boolean;
   leftRef?: Ref<HTMLDivElement>;
   rightRef?: Ref<HTMLDivElement>;
 }) {
   return (
     <>
       <div ref={leftRef} className="absolute flex items-center" style={{ left: 12, top: 0, height: ROW.h }}>
-        <Clawd mood="sleeping" pixel={2} bootAt={bootAt} />
+        <Clawd mood={awake ? "idle" : "sleeping"} pixel={2} bootAt={bootAt} />
       </div>
       <div
         ref={rightRef}
-        className="absolute flex items-center"
-        style={{ left: l + PILL.w / 2 + 8 - 1, top: 0, height: ROW.h }}
+        className="absolute flex items-center transition-opacity duration-300"
+        style={{ left: l + PILL.w / 2 + 8 - 1, top: 0, height: ROW.h, opacity: awake ? 0 : 1 }}
       >
         <SleepZ pixel={1.8} />
       </div>

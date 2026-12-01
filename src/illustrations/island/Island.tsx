@@ -357,6 +357,10 @@ export function Island({
   );
 
   const c = useLastCompact(kind === "compact" ? (state as Compact) : null);
+  // Kept while the sleeping layer fades out, like the compact content.
+  const awakeRef = useRef(false);
+  if (state.kind === "idle") awakeRef.current = !!state.awake;
+  const awake = awakeRef.current;
   const pillMid = 8.5 + 15.5;
 
   return (
@@ -401,7 +405,7 @@ export function Island({
           instant={instant}
           style={{ left: cx - 63, top: ROW.top, width: 126, height: ROW.h }}
         >
-          <IdleBody bootAt={bootAt} leftRef={idleLRef} rightRef={idleRRef} />
+          <IdleBody bootAt={bootAt} awake={awake} leftRef={idleLRef} rightRef={idleRRef} />
         </Layer>
         <Layer
           active={kind === "compact"}

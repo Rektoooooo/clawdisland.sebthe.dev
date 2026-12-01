@@ -39,7 +39,7 @@ export const COLORS = {
 
 export const MOODS: Mood[] = [
   { id: "sleeping", label: "Sleeping", detail: "Nothing running · slow breath, Zs", color: COLORS.sleep },
-  { id: "idle", label: "Idle", detail: "Session open · breathing, blinking", color: COLORS.sleep },
+  { id: "idle", label: "Idle", detail: "Session open · glances around, stretches", color: COLORS.sleep },
   { id: "thinking", label: "Thinking", detail: "Prompt sent · head tilts, … dots", color: COLORS.blue },
   { id: "working", label: "Running", detail: "Tool running · walking, wave glyph", color: COLORS.blue },
   { id: "writing", label: "Writing", detail: "Editing files · arms typing, lines", color: COLORS.blue },
@@ -95,10 +95,23 @@ export function clawdPose(mood: MoodId, t: number): Pose {
     case "sleeping":
       dy = Math.sin((2 * Math.PI * t) / 2.8);
       break;
-    case "idle":
-      if (blink) closed = true;
-      dy = Math.sin((2 * Math.PI * t) / 1.4) * 0.6;
+    case "idle": {
+      // Awake with nothing to do (Sleeping is the slow breath and the Zs): over 6.4s he breathes,
+      // glances to the left, then to the right, and has a little stretch, both arms up.
+      const u = frac(t / 6.4) * 6.4;
+      dy = Math.sin((2 * Math.PI * t) / 3.2) * 0.4;
+      if (u >= 1.0 && u < 2.2) rows[1] = "EXXXEXX".split("");
+      else if (u >= 3.0 && u < 4.2) rows[1] = "XXEXXXE".split("");
+      else if (u >= 5.0 && u < 5.8) {
+        rows[0][0] = "X";
+        rows[0][6] = "X";
+        rows[2][0] = ".";
+        rows[2][6] = ".";
+        dy = -0.6;
+      }
+      if (u >= 0.4 && u < 0.52) closed = true;
       break;
+    }
     case "thinking":
       if (blink) closed = true;
       tilt = Math.sin((2 * Math.PI * t) / 2.6) * 4;
