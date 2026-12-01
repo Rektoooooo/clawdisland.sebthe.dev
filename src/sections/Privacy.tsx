@@ -1,22 +1,36 @@
-import { Fragment } from "react";
+import { Fragment, useRef } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Globe, HardDrive, KeyRound, MousePointerClick } from "lucide-react";
+import { Gauge, HardDrive, KeyRound, MousePointerClick } from "lucide-react";
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
 import { SectionHeader } from "../components/typography";
-import { Diagram } from "./privacy/Diagram";
+import { Stage, useScene } from "./details/kit";
+import { Guard, STILL_AT } from "./privacy/Guard";
 
+/** `?privacy=<seconds>` freezes the scene at that moment on the LED clock: screenshots. */
+function frozenFromUrl(): number | null {
+  if (typeof window === "undefined") return null;
+  const q = new URLSearchParams(window.location.search);
+  const t = Number(q.get("privacy"));
+  return q.has("privacy") && Number.isFinite(t) ? t : null;
+}
+
+/** The README's Privacy, beside the scene's two requests. */
 const FACTS: { icon: LucideIcon; title: string; text: string }[] = [
-  { icon: HardDrive, title: "Runs locally", text: "Hooks talk to the island over a Unix socket on your Mac." },
   {
-    icon: Globe,
-    title: "One optional request",
-    text: "Your usage limits, asked directly from Anthropic with the sign-in Claude Code already keeps.",
+    icon: HardDrive,
+    title: "Runs locally",
+    text: "Hooks talk to the island over a Unix socket. Its session list is a file on your Mac, and never leaves it.",
+  },
+  {
+    icon: Gauge,
+    title: "Usage limits, from Claude Code",
+    text: "It asks your installed claude for /usage: no model call, nothing counted. It never reads, stores or sends your sign-in.",
   },
   {
     icon: MousePointerClick,
     title: "Accessibility, only when you act",
-    text: "Only to press the next-step choice you click, or to open your session in the Claude app.",
+    text: "Only to press the next-step choice you click, or to open your session in the Claude app. Nothing else.",
   },
 ];
 
@@ -52,19 +66,26 @@ const INSTALLS: { path: string; text: React.ReactNode }[] = [
 ];
 
 export function Privacy() {
+  const frozen = useRef(frozenFromUrl()).current;
+  const { ref, reduced, width } = useScene();
+  const still = frozen ?? (reduced ? STILL_AT : null);
   return (
     <Section id="privacy">
       <Rail pad="none">
         <div className={cx(headerPad, "pt-14 pb-10 sm:pt-16 md:pt-24 md:pb-14")}>
           <SectionHeader
             eyebrow="Privacy"
-            title="Everything stays on your Mac."
-            lead="No account, no analytics, no servers of ours."
+            title="Your sessions stay on your Mac."
+            lead="No account and no analytics. Only two small requests ever leave, and neither carries your sessions."
           />
         </div>
         <div className="px-5 pb-14 sm:px-6 md:px-10 md:pb-24 xl:px-12">
           <Reveal>
-            <Diagram />
+            <div className="rounded-2xl border border-white/8 bg-surface p-2.5">
+              <Stage tint="green" stageRef={ref} decorative={false} style={{ height: "auto" }}>
+                {width > 0 && <Guard width={width} still={still} />}
+              </Stage>
+            </div>
             <ul className="mt-10 grid gap-x-8 gap-y-6 border-t border-white/8 pt-8 md:grid-cols-3">
               {FACTS.map((f) => (
                 <li key={f.title} className="flex gap-3">
