@@ -126,8 +126,11 @@ export function JumpScene({
         transformOrigin: "50% 0",
       }}
     >
-      <Elsewhere front={s.front} left={16} top={66} width={282} height={196} />
-      <Destination app={app} front={s.front} tab={s.tab} lit={s.lit} left={164} top={84} width={300} height={214} />
+      {/* A new jump fades its windows in rather than swapping the last app's out in one frame. */}
+      <div className="works-enter absolute inset-0">
+        <Elsewhere front={s.front} left={16} top={66} width={282} height={196} />
+        <Destination app={app} front={s.front} tab={s.tab} lit={s.lit} left={164} top={84} width={300} height={214} />
+      </div>
 
       <div className="absolute inset-0 z-30">
         <LedClock.Provider value={{ frozenAt: instant ? 0.7 : undefined, paused: !on }}>

@@ -206,11 +206,11 @@ function Tmux({ tab, lit }: Props) {
 
 /** The Claude app: its sidebar, the session selected and open. */
 function ClaudeApp({ tab, lit }: Props) {
-  const items = ["backend server", "api · fix auth bug", "docs · README"];
+  const items = ["backend server", "api · fix auth bug", "db · optimize queries"];
   const at = tab ? 1 : 0;
   return (
     <div className="flex font-system" style={{ height: 186 }}>
-      <div className="flex w-[104px] shrink-0 flex-col gap-0.5 px-1.5 pt-1" style={{ background: "#1f1e1d" }}>
+      <div className="flex w-[118px] shrink-0 flex-col gap-0.5 px-1.5 pt-1" style={{ background: "#1f1e1d" }}>
         <div className="px-1.5 pb-1 text-[10px] text-white/70">+ New chat</div>
         <div className="px-1.5 pb-0.5 text-[9px] text-white/35">Code</div>
         {items.map((t, i) => (

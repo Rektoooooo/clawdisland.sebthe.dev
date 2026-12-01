@@ -79,12 +79,21 @@ export function WorksWith() {
                       onDone={next}
                     />
                   </Stage>
-                  {/* Which app the scene shows (the list says it for screen readers). */}
-                  <p aria-hidden="true" className="flex items-center gap-2 px-1.5 pt-2.5 pb-0.5 text-[13px] leading-5">
-                    <img src={app.icon} alt="" width={20} height={20} className="size-5 shrink-0" draggable={false} />
-                    <span className="shrink-0 font-medium text-ink/90">{app.short}</span>
-                    <span className="min-w-0 text-muted-foreground">{app.lands}</span>
-                  </p>
+                  {/* Which app the scene shows (the list says it for screen readers). Every caption sits in
+                      the same cell, only the picked one visible, so the card keeps the tallest one's height
+                      and the list under it on a phone never moves while it cycles. */}
+                  <div aria-hidden="true" className="grid px-1.5 pt-2.5 pb-0.5 text-[13px] leading-5">
+                    {APPS.map((a, i) => (
+                      <p
+                        key={a.id}
+                        className={cx("col-start-1 row-start-1 flex items-start gap-2", i !== pick && "invisible")}
+                      >
+                        <img src={a.icon} alt="" width={20} height={20} className="size-5 shrink-0" draggable={false} />
+                        <span className="shrink-0 font-medium text-ink/90">{a.short}</span>
+                        <span className="min-w-0 text-muted-foreground">{a.lands}</span>
+                      </p>
+                    ))}
+                  </div>
                 </div>
               </div>
 

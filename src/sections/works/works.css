@@ -27,8 +27,22 @@
   animation: works-lit 420ms var(--ease-out-soft) both;
 }
 
+/* Each jump's windows fade in. */
+@keyframes works-enter {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+.works-enter {
+  animation: works-enter 450ms ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .works-lit {
+  .works-lit,
+  .works-enter {
     animation: none;
   }
 }
