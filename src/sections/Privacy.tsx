@@ -5,7 +5,6 @@ import { SectionHeader } from "../components/typography";
 import { Stage, useScene } from "./details/kit";
 import { Guard, STILL_AT } from "./privacy/Guard";
 import { Proofs } from "./privacy/Proofs";
-import { StayAwakeCard } from "./privacy/StayAwakeCard";
 
 /** `?privacy=<seconds>` freezes the scene at that moment on the LED clock: screenshots. */
 function frozenFromUrl(): number | null {
@@ -36,12 +35,9 @@ export function Privacy() {
                 {width > 0 && <Guard width={width} still={still} />}
               </Stage>
             </div>
-            {/* The README's Privacy, each fact with a small scene that shows it, then StayAwake's prompt. */}
+            {/* The README's Privacy, each fact with a small scene that shows it. */}
             <div className="mt-3 lg:mt-4">
               <Proofs />
-            </div>
-            <div className="mt-3 lg:mt-4">
-              <StayAwakeCard />
             </div>
           </Reveal>
         </div>
