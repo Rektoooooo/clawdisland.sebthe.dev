@@ -1,5 +1,5 @@
 import { useRef, useState } from "react";
-import { LedGrid } from "../../components/led";
+import { COLORS, LedGrid } from "../../components/led";
 import { useLedTime } from "../../components/led/clock";
 import { SoundButtons } from "../../components/SoundButtons";
 import type { TuneName } from "../../lib/synth";
@@ -9,7 +9,9 @@ const COLS = 22;
 const ROWS = 8;
 const CORAL = "#d97757";
 /** How fast each tune's bars jump (rad/s). */
-const SPEED: Record<TuneName, number> = { complete: 7.5, approval: 10, boot: 6 } as Record<TuneName, number>;
+const SPEED: Record<TuneName, number> = { complete: 7.5, approval: 10, error: 6 };
+/** While a tune plays the bars take the colour of Clawd's mood for that moment: Done, Needs you, Error. */
+const COLOR: Record<TuneName, string> = { complete: COLORS.green, approval: COLORS.orange, error: COLORS.red };
 
 /** An LED equalizer: bars bounce while a tune plays and breathe gently otherwise. */
 function Equalizer({ playing, pixel }: { playing: TuneName | null; pixel: number }) {
@@ -29,7 +31,7 @@ function Equalizer({ playing, pixel }: { playing: TuneName | null; pixel: number
   }
   return (
     <div ref={ref}>
-      <LedGrid levels={levels} pixel={pixel} color={CORAL} />
+      <LedGrid levels={levels} pixel={pixel} color={playing ? COLOR[playing] : CORAL} />
     </div>
   );
 }
@@ -41,7 +43,7 @@ export function Sounds() {
   return (
     <Tile
       title="8-bit sounds"
-      text="Chip-tune cues synthesized in code, one per event. Or Claude's own, or any macOS sound."
+      text="Clawd's own chip-tunes, synthesized in code, one per event. Or Claude's own, or any macOS sound."
       stage={
         <Stage tint="coral" stageRef={ref} decorative={false}>
           <div className="absolute inset-x-0 top-6 flex justify-center">

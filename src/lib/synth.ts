@@ -1,8 +1,8 @@
 /**
- * A WebAudio port of Sources/App/Synth.swift for three of Clawd's chip-tunes: "complete", "approval"
- * and "boot". Notes are square, soft-square or triangle waves built from odd harmonics up to 20 kHz
- * (createPeriodicWave), with a 2 ms attack, an 8 ms release, an optional hold then exponential decay,
- * a pitch slide and a triangle one octave below. Like the app, each tune is rendered once and scaled
+ * A WebAudio port of Sources/App/Synth.swift for three of Clawd's chip-tunes, his own tunes in B♭ major:
+ * "complete", "approval" and "error". Notes are square, soft-square or triangle waves built from odd
+ * harmonics up to 20 kHz (createPeriodicWave), with a 2 ms attack, an 8 ms release, an optional hold then
+ * exponential decay and a triangle one octave below. Like the app, each tune is rendered once and scaled
  * so its peak matches the tune's level (OfflineAudioContext), then played as a buffer.
  */
 type Wave = "square" | "soft" | "triangle";
@@ -14,7 +14,6 @@ type Note = {
   wave: Wave;
   decay?: number;
   hold: number;
-  slideTo?: number;
   sub: number;
 };
 type Tune = { notes: Note[]; level: number };
@@ -25,7 +24,7 @@ const n = (
   length: number,
   gain = 1,
   wave: Wave = "square",
-  o: { decay?: number; hold?: number; slideTo?: number; sub?: number } = {},
+  o: { decay?: number; hold?: number; sub?: number } = {},
 ): Note => ({
   midi,
   start,
@@ -34,45 +33,34 @@ const n = (
   wave,
   decay: o.decay,
   hold: o.hold ?? 0,
-  slideTo: o.slideTo,
   sub: o.sub ?? 0,
 });
 
 const TUNES = {
-  // Turn finished: E5, G5, then C6 held and fading over a soft C5 an octave below and a faint triangle tail.
+  // Turn finished: C A, then a long B♭ (held, then fading) with a triangle an octave below: it circles
+  // home from above and below, then lands.
   complete: {
     notes: [
-      n(76, 0, 0.06, 0.88),
-      n(79, 0.065, 0.08, 0.87),
-      n(84, 0.17, 0.62, 1, "square", { decay: 0.09, hold: 0.3, sub: 0.5 }),
-      n(84, 0.4, 0.55, 0.11, "triangle", { decay: 0.22 }),
+      n(84, 0, 0.06, 0.88),
+      n(81, 0.065, 0.08, 0.87),
+      n(82, 0.17, 0.78, 1, "square", { decay: 0.12, hold: 0.32, sub: 0.5 }),
     ],
-    level: 0.3,
+    level: 0.29,
   },
-  // Permission, question or plan: C5→F5, a short gap with a faint F3, F5→A5.
+  // Permission, question or plan: E♭ D · E♭ F, two small pairs, the second lifting to an open F.
   approval: {
-    notes: [
-      n(72, 0, 0.09, 0.92),
-      n(77, 0.095, 0.105),
-      n(53, 0.2, 0.075, 0.2, "triangle", { decay: 0.05 }),
-      n(77, 0.275, 0.095, 0.92),
-      n(81, 0.375, 0.16, 0.95),
-    ],
-    level: 0.3,
+    notes: [n(75, 0, 0.09, 0.92), n(74, 0.095, 0.105), n(75, 0.275, 0.095, 0.92), n(77, 0.375, 0.16, 0.95)],
+    level: 0.31,
   },
-  // The island launching: a swoop up into a C5 E5 G5 run, a bright C major landing, a soft high C sparkle.
-  boot: {
+  // Turn failed: G A♭, then down to E, creeping up before it sinks. Warmer than square, each note fading
+  // a little, with a faint octave-below layer.
+  error: {
     notes: [
-      n(60, 0, 0.1, 0.45, "triangle", { decay: 0.07, slideTo: 72 }),
-      n(72, 0.06, 0.06, 0.7, "soft", { decay: 0.05 }),
-      n(76, 0.1, 0.06, 0.75, "soft", { decay: 0.05 }),
-      n(79, 0.14, 0.06, 0.8, "soft", { decay: 0.05 }),
-      n(84, 0.2, 0.62, 1, "soft", { decay: 0.3, hold: 0.04, sub: 0.3 }),
-      n(88, 0.21, 0.55, 0.5, "triangle", { decay: 0.3 }),
-      n(91, 0.22, 0.5, 0.4, "triangle", { decay: 0.28 }),
-      n(96, 0.34, 0.45, 0.18, "triangle", { decay: 0.2 }),
+      n(55, 0, 0.12, 0.96, "soft", { decay: 0.17, sub: 0.15 }),
+      n(56, 0.12, 0.125, 1, "soft", { decay: 0.17, sub: 0.15 }),
+      n(52, 0.25, 0.125, 1, "soft", { decay: 0.24, sub: 0.15 }),
     ],
-    level: 0.2,
+    level: 0.35,
   },
 } satisfies Record<string, Tune>;
 
@@ -118,15 +106,8 @@ function schedule(ctx: OfflineAudioContext, out: AudioNode, tune: Tune) {
     const voice = (wave: Wave, ratio: number, level: number) => {
       const osc = ctx.createOscillator();
       const f = frequency(note.midi) * ratio;
-      osc.setPeriodicWave(periodicWave(ctx, wave, f * (note.slideTo !== undefined ? 2 : 1)));
-      if (note.slideTo !== undefined) {
-        // Slides move fast at first and ease out.
-        const curve = new Float32Array(48).map((_, i) => {
-          const p = i / 47;
-          return frequency(note.midi + (note.slideTo! - note.midi) * (1 - (1 - p) * (1 - p))) * ratio;
-        });
-        osc.frequency.setValueCurveAtTime(curve, t0, note.length);
-      } else osc.frequency.setValueAtTime(f, t0);
+      osc.setPeriodicWave(periodicWave(ctx, wave, f));
+      osc.frequency.setValueAtTime(f, t0);
       const g = ctx.createGain();
       g.gain.value = level;
       osc.connect(g).connect(env);

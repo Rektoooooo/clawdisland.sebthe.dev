@@ -6,7 +6,7 @@ import { cx } from "./layout";
 const TUNES: { name: TuneName; label: string }[] = [
   { name: "complete", label: "Done" },
   { name: "approval", label: "Needs you" },
-  { name: "boot", label: "Startup" },
+  { name: "error", label: "Error" },
 ];
 
 /** Three ▶ buttons that play Clawd's chip-tunes, synthesized in the browser on click (`onPlaying` follows the tune). */
