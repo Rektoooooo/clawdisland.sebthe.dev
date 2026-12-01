@@ -1,9 +1,8 @@
 import icon from "../assets/icon.png";
 import { Container } from "../components/layout";
-import { BOW, GITHUB } from "../lib/links";
+import { BOW } from "../lib/links";
 
 const LINKS = [
-  { label: "GitHub", href: GITHUB },
   { label: "Bow", href: BOW },
 ];
 
@@ -17,7 +16,6 @@ export function Footer() {
               <img src={icon} alt="" width={28} height={28} className="size-7 rounded-[7px]" />
               <span className="font-display text-lg font-[550] tracking-[-0.02em]">Clawd Island</span>
             </a>
-            <p className="mt-3 text-sm text-muted-foreground">Free and open source (MIT)</p>
           </div>
           <ul className="flex gap-6 text-sm font-medium">
             {LINKS.map((l) => (

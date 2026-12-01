@@ -17,7 +17,7 @@ const DEMOS: Record<string, () => ReactElement> = {
           A Dynamic Island for Claude Code.
         </h1>
         <p className="mt-3 text-[19px] text-muted-foreground">
-          It sits around your MacBook's camera. Free and open source.
+          It sits around your MacBook's camera.
         </p>
       </div>
       <div className="mt-7 px-[50px]">

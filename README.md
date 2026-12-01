@@ -1,7 +1,7 @@
 # Clawd Island website
 
-The landing page for [Clawd Island](https://github.com/Rektoooooo/clawd-island), a free, open-source macOS app: a
-Dynamic Island for Claude Code around the MacBook camera. Live at **https://clawdisland.sebthe.dev**.
+The landing page for Clawd Island, a macOS app: a Dynamic Island for Claude Code around the MacBook camera. Live at
+**https://clawdisland.sebthe.dev**.
 
 Built with Vite, React 19, TypeScript and Tailwind CSS v4. Fonts are Geist and Geist Mono (OFL), bundled through
 Fontsource. The product shots are real captures of the app (`raw/`), trimmed and encoded by

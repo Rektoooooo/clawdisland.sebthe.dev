@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu as MenuIcon, X } from "lucide-react";
 import { Logo } from "./Logo";
-import { GitHubButton } from "./Buttons";
+import { ComingSoon } from "./Buttons";
 import { Container, cx } from "./layout";
-import { GITHUB } from "../lib/links";
 
 type NavEntry = { label: string; href: string };
 
@@ -12,7 +11,6 @@ export const NAV: NavEntry[] = [
   { label: "Clawd", href: "#clawd" },
   { label: "Shortcuts", href: "#shortcuts" },
   { label: "Privacy", href: "#privacy" },
-  { label: "GitHub", href: GITHUB },
 ];
 
 const isExternal = (href: string) => href.startsWith("http");
@@ -75,7 +73,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             </a>
           </div>
         ))}
-        <GitHubButton className="mt-8" />
+        <ComingSoon className="mt-8" />
       </nav>
     </div>
   );
@@ -88,7 +86,7 @@ function NavBar() {
       <Logo />
       <NavLinks />
       <div className="flex items-center gap-2">
-        <GitHubButton size="sm" label="Get it" className="hidden sm:inline-flex" />
+        <ComingSoon size="sm" className="hidden sm:inline-flex" />
         <button
           type="button"
           aria-label="Open menu"

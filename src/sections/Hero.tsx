@@ -1,8 +1,7 @@
 import { HeroNav } from "../components/Nav";
 import { Actions } from "../components/Buttons";
 import { Container } from "../components/layout";
-import { ChevronRight } from "../components/typography";
-import { GITHUB, MACOS_LINE } from "../lib/links";
+import { MACOS_LINE } from "../lib/links";
 import { HeroBackdrop } from "../illustrations/HeroBackdrop";
 import { HeroStage } from "../illustrations/HeroStage";
 
@@ -13,16 +12,12 @@ export function Hero() {
       <HeroNav />
       <Container>
         <header className="flex flex-col items-center pt-10 pb-9 text-center max-sm:items-start max-sm:text-left md:pt-14 md:pb-11 xl:pt-16">
-          <a
-            href={GITHUB}
-            target="_blank"
-            rel="noreferrer"
+          <p
             style={{ animationDelay: "80ms" }}
-            className="mb-7 inline-flex min-h-7 animate-fade-up items-center gap-1 rounded-full border border-white/10 bg-white/[0.03] px-3 font-display text-xs font-[550] tracking-[0.01em] text-ink/75 transition-colors hover:bg-white/[0.07]"
+            className="mb-7 inline-flex min-h-7 animate-fade-up items-center rounded-full border border-white/10 bg-white/[0.03] px-3 font-display text-xs font-[550] tracking-[0.01em] text-ink/75"
           >
-            Free and open source · for Claude Code
-            <ChevronRight className="size-3" />
-          </a>
+            Coming soon · for Claude Code
+          </p>
           <h1
             style={{ animationDelay: "160ms" }}
             className="max-w-5xl animate-fade-up font-display text-[2.9rem] leading-[1.02] font-[450] tracking-[-0.045em] text-ink sm:text-6xl md:text-7xl lg:text-[4.5rem] xl:text-[5rem]"

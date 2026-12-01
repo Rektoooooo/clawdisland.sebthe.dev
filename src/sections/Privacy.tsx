@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Code2, Globe, HardDrive, KeyRound, MousePointerClick } from "lucide-react";
+import { Globe, HardDrive, KeyRound, MousePointerClick } from "lucide-react";
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
 import { SectionHeader } from "../components/typography";
@@ -18,7 +18,6 @@ const FACTS: { icon: LucideIcon; title: string; text: string }[] = [
     title: "Accessibility, only when you act",
     text: "Only to press the next-step choice you click, or to open your session in the Claude app.",
   },
-  { icon: Code2, title: "MIT licensed", text: "Open source, so you can read every line." },
 ];
 
 /** What StayAwake's one admin prompt installs (the README's "StayAwake and your password"). */
@@ -66,7 +65,7 @@ export function Privacy() {
         <div className="px-5 pb-14 sm:px-6 md:px-10 md:pb-24 xl:px-12">
           <Reveal>
             <Diagram />
-            <ul className="mt-10 grid gap-x-8 gap-y-6 border-t border-white/8 pt-8 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="mt-10 grid gap-x-8 gap-y-6 border-t border-white/8 pt-8 md:grid-cols-3">
               {FACTS.map((f) => (
                 <li key={f.title} className="flex gap-3">
                   <f.icon
