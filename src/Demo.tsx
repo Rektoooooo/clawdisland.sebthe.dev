@@ -14,7 +14,7 @@ const DEMOS: Record<string, () => ReactElement> = {
     <div id="demo" className="relative isolate h-[630px] w-[1200px] shrink-0 overflow-hidden bg-background">
       <div className="px-[50px] pt-9 text-center">
         <h1 className="font-display text-[52px] leading-[1.05] font-[450] tracking-[-0.04em] text-ink">
-          Claude Code, live around your camera.
+          Claude Code, right by your camera.
         </h1>
         <p className="mt-3 text-[19px] text-muted-foreground">
           Watch your sessions, answer what they ask, approve their plans.

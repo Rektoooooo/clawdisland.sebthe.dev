@@ -22,7 +22,7 @@ export function Hero() {
             style={{ animationDelay: "160ms" }}
             className="max-w-5xl animate-fade-up font-display text-[2.9rem] leading-[1.02] font-[450] tracking-[-0.045em] text-ink sm:text-6xl md:text-7xl lg:text-[4.5rem] xl:text-[5rem]"
           >
-            Claude Code, live around your camera.
+            Claude Code, right by your camera.
           </h1>
           <p
             style={{ animationDelay: "240ms" }}
