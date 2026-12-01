@@ -45,7 +45,7 @@ const INITIAL: S = {
   lit: false,
   done: false,
 };
-// Clawd at work in the island; ⌃G opens the session list; the pointer picks "api · fix auth bug"; the
+// Clawd at work in the island; ⌃G opens the session list; the pointer picks "shop · add dark mode"; the
 // island folds back to Clawd as that session's window comes forward, its tab is chosen, then the split,
 // pane or chat is lit.
 const TIMELINE: Timeline<S> = [
@@ -62,7 +62,7 @@ const TIMELINE: Timeline<S> = [
 
 /**
  * A jump from the island into one app: the real island (Clawd at work, then its ⌃G session list), a
- * click on "api · fix auth bug", and the window it lives in coming forward over the browser, with only
+ * click on "shop · add dark mode", and the window it lives in coming forward over the browser, with only
  * what that app lets a jump pick lit. It plays once while `on` and calls `onDone` at the end; `frozen`
  * (ms) shows one still moment.
  */

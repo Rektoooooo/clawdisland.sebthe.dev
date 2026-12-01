@@ -109,7 +109,7 @@ export function Closing() {
         <Reveal y={24}>
           <ClosingIsland />
           <H2 className="mx-auto max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] xl:text-[4.25rem] xl:leading-[1.03]">
-            Give Claude its own Dynamic Island.
+            Give Claude its own island.
           </H2>
           <div className="mt-10">
             <Actions center />

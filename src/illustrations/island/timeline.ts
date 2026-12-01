@@ -26,7 +26,7 @@ export type S = {
   term: number;
 };
 
-export const PROMPT = "fix the auth bug in middleware";
+export const PROMPT = "add a dark mode toggle to settings";
 
 export const INITIAL: S = {
   island: { kind: "hidden" },
@@ -76,7 +76,7 @@ export const TIMELINE: [number, Patch][] = [
   [L + 1300, { term: 3 }],
   [
     L + 1900,
-    { island: compact("writing", "Writing", 0, 1), term: 4, caption: { text: "Writing middleware.ts", tone: "blue" } },
+    { island: compact("writing", "Writing", 0, 1), term: 4, caption: { text: "Writing theme.ts", tone: "blue" } },
   ],
   // A permission pops out (the island bounces); the cursor goes to Allow, rests, presses.
   [
@@ -110,7 +110,7 @@ export const TIMELINE: [number, Patch][] = [
       island: compact("done", "Done", 1, 1),
       term: 7,
       ...bounce(s),
-      caption: { text: "Done · all 8 tests pass", tone: "green" },
+      caption: { text: "Done · all 12 tests pass", tone: "green" },
     }),
   ],
   [L + 9300, { island: { kind: "completion" } }],

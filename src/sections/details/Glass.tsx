@@ -58,8 +58,8 @@ export function Glass() {
               <div className="relative">
                 <PanelHeader right={null} />
                 <div className="px-3 pb-3">
-                  <SwitcherRow mood="writing" title="api · fix auth bug" time="27m" />
-                  <SwitcherRow mood="done" title="backend server" time="1h" />
+                  <SwitcherRow mood="writing" title="shop · add dark mode" time="27m" />
+                  <SwitcherRow mood="done" title="blog · rss feed" time="1h" />
                 </div>
               </div>
             </div>

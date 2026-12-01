@@ -54,7 +54,7 @@ export function NeverInWay() {
             }}
           >
             <Window
-              title="claude — api — 120×36"
+              title="claude — shop — 120×36"
               left={0}
               top={0}
               width={W}
@@ -65,10 +65,10 @@ export function NeverInWay() {
               <div className="flex flex-col gap-[5px] px-3.5 pt-2.5 font-system-mono text-[11.5px] leading-[16px] text-white/90">
                 <div className="flex gap-2">
                   <span style={{ color: DIM }}>{">"}</span>
-                  <span>fix the auth bug in middleware</span>
+                  <span>add a dark mode toggle to settings</span>
                 </div>
                 <div>
-                  ⏺ <b className="font-semibold">Update</b>(src/auth/middleware.ts)
+                  ⏺ <b className="font-semibold">Update</b>(src/theme.ts)
                 </div>
                 {s.step === 1 && (
                   <div
@@ -76,7 +76,7 @@ export function NeverInWay() {
                     className="caption-in mt-1 rounded-[6px] px-3 py-1.5"
                     style={{ boxShadow: `inset 0 0 0 1px ${CORAL}` }}
                   >
-                    <div>Do you want to make this edit to middleware.ts?</div>
+                    <div>Do you want to make this edit to theme.ts?</div>
                     <div style={{ color: "#8ab4ff" }}>❯ 1. Yes</div>
                     <div style={{ color: DIM }}>{"  "}2. Yes, allow all edits during this session</div>
                     <div style={{ color: DIM }}>{"  "}3. No</div>
@@ -84,8 +84,8 @@ export function NeverInWay() {
                 )}
                 {s.step === 2 && (
                   <div key="r" className="caption-in" style={{ color: DIM }}>
-                    {"  ⎿  Updated src/auth/middleware.ts with "}
-                    <span style={{ color: "#8ee89f" }}>3 additions</span>
+                    {"  ⎿  Updated src/theme.ts with "}
+                    <span style={{ color: "#8ee89f" }}>2 additions</span>
                     {" and "}
                     <span style={{ color: "#ff9d96" }}>1 removal</span>
                   </div>

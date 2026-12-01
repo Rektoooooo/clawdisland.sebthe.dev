@@ -36,7 +36,7 @@ export const CHAPTERS: Chapter[] = [
     text: "A small black pill around the camera shows each step: thinking, writing, searching, waiting for you. A bell marks a finished turn you haven't seen.",
     steps: [
       { term: 2, island: compact("thinking", "Thinking"), caption: { text: "Claude is thinking…", tone: "blue" } },
-      { term: 4, island: compact("writing", "Writing"), caption: { text: "Writing middleware.ts", tone: "blue" } },
+      { term: 4, island: compact("writing", "Writing"), caption: { text: "Writing theme.ts", tone: "blue" } },
       { term: 8, island: compact("searching", "Searching"), caption: { text: "Searching the codebase", tone: "blue" } },
       {
         term: 8,
@@ -60,7 +60,7 @@ export const CHAPTERS: Chapter[] = [
         island: { kind: "question" },
         bounce: true,
         hover: 1,
-        caption: { text: "Claude asks which target to deploy to", tone: "coral" },
+        caption: { text: "Claude asks where the toggle should go", tone: "coral" },
       },
       { term: 10, island: { kind: "plan" }, bounce: true, caption: { text: "Plan ready to approve", tone: "coral" } },
     ],
@@ -73,7 +73,7 @@ export const CHAPTERS: Chapter[] = [
         term: 7,
         island: compact("done", "Done", 1, 1),
         bounce: true,
-        caption: { text: "Done · all 8 tests pass", tone: "green" },
+        caption: { text: "Done · all 12 tests pass", tone: "green" },
       },
       {
         term: 7,

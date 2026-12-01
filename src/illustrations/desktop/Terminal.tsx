@@ -43,7 +43,7 @@ export function Terminal({
     ) : null;
   return (
     <Window
-      title="claude — api — 120×36"
+      title="claude — shop — 120×36"
       left={left}
       top={top}
       width={width}
@@ -67,7 +67,7 @@ export function Terminal({
             <div className="mt-1" style={{ color: DIM }}>
               /help for help
             </div>
-            <div style={{ color: DIM }}>cwd: ~/api</div>
+            <div style={{ color: DIM }}>cwd: ~/shop</div>
           </div>
           <div className="flex gap-2">
             <span style={{ color: DIM }}>{">"}</span>
@@ -78,14 +78,14 @@ export function Terminal({
               )}
             </span>
           </div>
-          {line(2, <>⏺ I&apos;ll check how tokens are verified.</>, "a")}
+          {line(2, <>⏺ I&apos;ll find where the colors are set.</>, "a")}
           {line(
             3,
             <>
               <div>
-                ⏺ <b className="font-semibold">Read</b>(src/auth/middleware.ts)
+                ⏺ <b className="font-semibold">Read</b>(src/theme.ts)
               </div>
-              <div style={{ color: DIM }}>{"  ⎿  Read 48 lines"}</div>
+              <div style={{ color: DIM }}>{"  ⎿  Read 31 lines"}</div>
             </>,
             "b",
           )}
@@ -94,9 +94,9 @@ export function Terminal({
               8,
               <>
                 <div>
-                  ⏺ <b className="font-semibold">Search</b>(pattern: &quot;verify&quot;)
+                  ⏺ <b className="font-semibold">Search</b>(pattern: &quot;#ffffff&quot;)
                 </div>
-                <div style={{ color: DIM }}>{"  ⎿  Found 3 files"}</div>
+                <div style={{ color: DIM }}>{"  ⎿  Found 14 files"}</div>
               </>,
               "s",
             )}
@@ -104,7 +104,7 @@ export function Terminal({
             line(
               4,
               <div>
-                ⏺ <b className="font-semibold">Update</b>(src/auth/middleware.ts)
+                ⏺ <b className="font-semibold">Update</b>(src/theme.ts)
               </div>,
               "c",
             )}
@@ -117,13 +117,13 @@ export function Terminal({
                   style={{ background: "#151517" }}
                 >
                   <div className="px-2" style={{ background: "rgb(255 69 58 / 0.18)", color: "#ff9d96" }}>
-                    - {"  "}jwt.verify(token);
+                    - {"  "}background: &apos;#ffffff&apos;,
                   </div>
                   <div className="px-2" style={{ background: "rgb(48 209 88 / 0.15)", color: "#8ee89f" }}>
-                    + {"  "}if (!token) throw new AuthError(&apos;missing&apos;);
+                    + {"  "}background: dark ? &apos;#141416&apos; : &apos;#ffffff&apos;,
                   </div>
                   <div className="px-2" style={{ background: "rgb(48 209 88 / 0.15)", color: "#8ee89f" }}>
-                    + {"  "}return jwt.verify(token, SECRET, {"{ maxAge: '1h' }"});
+                    + {"  "}text: dark ? &apos;#ececf1&apos; : &apos;#1d1d1f&apos;,
                   </div>
                 </div>
                 <div className="mt-1 rounded-[6px] px-3 py-1.5" style={{ boxShadow: `inset 0 0 0 1px ${CORAL}` }}>
@@ -139,10 +139,10 @@ export function Terminal({
             line(
               9,
               <div className="mt-1 rounded-[6px] px-3 py-1.5" style={{ boxShadow: `inset 0 0 0 1px ${CORAL}` }}>
-                <div>Which deployment target?</div>
-                <div style={{ color: "#8ab4ff" }}>❯ 1. Production</div>
-                <div style={{ color: DIM }}>{"  "}2. Staging</div>
-                <div style={{ color: DIM }}>{"  "}3. Local only</div>
+                <div>Where should the toggle go?</div>
+                <div style={{ color: "#8ab4ff" }}>❯ 1. Settings</div>
+                <div style={{ color: DIM }}>{"  "}2. Top bar</div>
+                <div style={{ color: DIM }}>{"  "}3. Both</div>
               </div>,
               "q",
             )}
@@ -150,7 +150,7 @@ export function Terminal({
             line(
               10,
               <>
-                <div>⏺ Plan ready: Fix the auth bug</div>
+                <div>⏺ Plan ready: Add dark mode</div>
                 <div style={{ color: DIM }}>{"  ⎿  3 steps · waiting for your approval"}</div>
               </>,
               "p",
@@ -159,14 +159,14 @@ export function Terminal({
             line(
               6,
               <div style={{ color: DIM }}>
-                {"  ⎿  Updated src/auth/middleware.ts with "}
-                <span style={{ color: "#8ee89f" }}>3 additions</span>
+                {"  ⎿  Updated src/theme.ts with "}
+                <span style={{ color: "#8ee89f" }}>2 additions</span>
                 {" and "}
                 <span style={{ color: "#ff9d96" }}>1 removal</span>
               </div>,
               "e",
             )}
-          {stage === 7 && line(7, <>⏺ Fixed the auth bug and added tests. All 8 tests pass.</>, "f")}
+          {stage === 7 && line(7, <>⏺ Added dark mode with a toggle in Settings. All 12 tests pass.</>, "f")}
         </div>
       </div>
     </Window>

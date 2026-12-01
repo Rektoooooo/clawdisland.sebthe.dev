@@ -63,7 +63,7 @@ function ClaudeCode({ className }: { className?: string }) {
   return (
     <div className={cx(MONO, "flex flex-col gap-[3px] px-2.5 py-2 text-white/85 *:truncate", className)}>
       <div>
-        <Dot /> Update(src/middleware.ts)
+        <Dot /> Update(src/theme.ts)
       </div>
       <div className="text-white/40">{"\u00a0\u00a0⎿\u00a0\u00a0Updated 2 lines"}</div>
       <div>
@@ -206,7 +206,7 @@ function Tmux({ tab, lit }: Props) {
 
 /** The Claude app: its sidebar, the session selected and open. */
 function ClaudeApp({ tab, lit }: Props) {
-  const items = ["backend server", "api · fix auth bug", "db · optimize queries"];
+  const items = ["blog · rss feed", "shop · add dark mode", "ios · release notes"];
   const at = tab ? 1 : 0;
   return (
     <div className="flex font-system" style={{ height: 186 }}>
@@ -233,7 +233,7 @@ function ClaudeApp({ tab, lit }: Props) {
           className="max-w-[80%] self-end rounded-lg px-2 py-1.5 text-[9.5px] text-white/85"
           style={{ background: "#141413" }}
         >
-          {tab ? "fix the auth bug in middleware" : "why is the server slow?"}
+          {tab ? "add a dark mode toggle to settings" : "why is the feed empty?"}
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="h-1.5 w-[86%] rounded-full bg-white/15" />

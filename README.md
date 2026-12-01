@@ -1,6 +1,6 @@
 # Clawd Island website
 
-The landing page for Clawd Island, a macOS app: a Dynamic Island for Claude Code around the MacBook camera. Live at
+The landing page for Clawd Island, a macOS app that shows Claude Code live around the MacBook camera. Live at
 **https://clawdisland.sebthe.dev**.
 
 Built with Vite, React 19, TypeScript and Tailwind CSS v4. Fonts are Geist and Geist Mono (OFL), bundled through

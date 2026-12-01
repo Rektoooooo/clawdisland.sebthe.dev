@@ -34,9 +34,9 @@ export function StayAwakeTile() {
           <Panel scale={scale} width={290} top={24}>
             <PanelHeader right={<StayAwake label={s.label} />} />
             <div className="px-3 pb-3">
-              <SwitcherRow mood="writing" title="api · fix auth bug" time="27m" />
-              <SwitcherRow mood="working" title="backend server" time="1h" />
-              <SwitcherRow mood="done" title="db · optimize queries" time="5h" />
+              <SwitcherRow mood="writing" title="shop · add dark mode" time="27m" />
+              <SwitcherRow mood="working" title="blog · rss feed" time="1h" />
+              <SwitcherRow mood="done" title="ios · release notes" time="5h" />
             </div>
           </Panel>
           <div

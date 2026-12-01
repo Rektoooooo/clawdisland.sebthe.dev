@@ -244,11 +244,11 @@ export function Header({ children, right, gap = 8 }: { children: ReactNode; righ
 
 type DiffLine = { n: number | null; kind: "ctx" | "del" | "add"; text: string };
 const DIFF: DiffLine[] = [
-  { n: 12, kind: "ctx", text: "const verify = (token) => {" },
-  { n: 13, kind: "del", text: "  jwt.verify(token);" },
-  { n: 13, kind: "add", text: "  if (!token) throw new AuthError('missing');" },
-  { n: 14, kind: "add", text: "  return jwt.verify(token, SECRET, { maxAge: '1h' });" },
-  { n: 15, kind: "add", text: "};" },
+  { n: 12, kind: "ctx", text: "export const colors = (dark: boolean) => ({" },
+  { n: 13, kind: "del", text: "  background: '#ffffff'," },
+  { n: 13, kind: "add", text: "  background: dark ? '#141416' : '#ffffff'," },
+  { n: 14, kind: "add", text: "  text: dark ? '#ececf1' : '#1d1d1f'," },
+  { n: 15, kind: "ctx", text: "});" },
 ];
 const DIFF_STYLE = {
   ctx: { bg: "transparent", fg: "rgb(242 242 247 / 0.8)", sign: "" },
@@ -291,11 +291,11 @@ function ActionButton({
   );
 }
 
-/** The session tag at the right of a popup's header: "api · fix auth bug" and the Claude chip. */
+/** The session tag at the right of a popup's header: "shop · add dark mode" and the Claude chip. */
 function SessionTag() {
   return (
     <div className="flex items-center gap-1.5 text-[12px]" style={{ color: T.textSecondary }}>
-      api · fix auth bug
+      shop · add dark mode
       <ClaudeChip />
     </div>
   );
@@ -315,7 +315,7 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
         <div className={`flex items-center gap-2 text-[13px] leading-[16px] font-semibold ${CODE}`}>
           <TriangleAlert strokeWidth={1.8} style={{ color: T.orange, width: 14.5, height: 12.5 }} />
           <span style={{ color: T.orange }}>Edit</span>
-          <span style={{ color: T.textPrimary }}>src/auth/middleware.ts</span>
+          <span style={{ color: T.textPrimary }}>src/theme.ts</span>
         </div>
         <div className="overflow-hidden rounded-lg py-[10px]" style={{ background: T.codeBox }}>
           {DIFF.map((l, i) => {
@@ -338,7 +338,7 @@ export function PermissionBody({ hot, down }: { hot: boolean; down: boolean }) {
           })}
         </div>
         <div className={`text-[12px] leading-[15px] ${CODE}`} style={{ color: T.textSecondary }}>
-          +3 −1
+          +2 −1
         </div>
         <div className="text-[12px] leading-[15px]" style={{ color: T.textSecondary }}>
           Always allow: <span style={{ color: T.chipText }}>all edits in this session</span>
@@ -525,11 +525,11 @@ function Markdown({ md }: { md: string }) {
   );
 }
 
-const REPLY = `Fixed the auth bug and added tests.
-- **Expiry:** tokens older than an hour are now rejected with \`AuthError\` instead of passing.
-- **Missing tokens:** fail fast with a clear error instead of crashing inside \`jwt.verify\`.
+const REPLY = `Added dark mode, with a toggle in Settings.
+- **Colors:** all 14 files now read \`theme.ts\`, so the whole shop switches at once.
+- **Toggle:** Light, Dark or System, saved in \`localStorage\`.
 
-All 8 tests pass.`;
+All 12 tests pass.`;
 
 function JumpChip() {
   return (
@@ -567,10 +567,10 @@ export function CompletionBody() {
         </div>
         <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
           <span className="text-[13px] leading-4 font-semibold" style={{ color: T.textPrimary }}>
-            api · fix auth bug
+            shop · add dark mode
           </span>
           <span className="text-[12px] leading-[15px]" style={{ color: T.textSecondary }}>
-            Fixed the auth bug and added tests.
+            Added dark mode, with a toggle in Settings.
           </span>
         </div>
         <div className="flex items-center gap-[10px]">
@@ -588,7 +588,7 @@ export function CompletionBody() {
           style={{ height: 30, background: "rgb(255 255 255 / 0.03)", color: T.textSecondary }}
         >
           <b className="font-semibold">You:</b>
-          <span className="truncate">fix the auth bug in middleware</span>
+          <span className="truncate">add a dark mode toggle to settings</span>
           <b className="ml-auto font-semibold">Done</b>
         </div>
         <div className="px-[14px] py-[10px]">
@@ -603,7 +603,7 @@ export function CompletionBody() {
 
 /** "Claude asks": the question and its options, one keyboard shortcut each. */
 export function QuestionBody({ hover = -1 }: { hover?: number }) {
-  const options = ["Production", "Staging", "Local only"];
+  const options = ["Settings", "Top bar", "Both"];
   return (
     <div>
       <Header right={<SessionTag />}>
@@ -614,7 +614,7 @@ export function QuestionBody({ hover = -1 }: { hover?: number }) {
       </Header>
       <div className="px-[18px] pb-[11px]">
         <div className="text-[14px] leading-[17px] font-semibold" style={{ color: T.textPrimary }}>
-          Which deployment target?
+          Where should the toggle go?
         </div>
         <div className="mt-2 flex flex-col">
           {options.map((label, i) => (
@@ -641,15 +641,15 @@ export function QuestionBody({ hover = -1 }: { hover?: number }) {
   );
 }
 
-const PLAN = `# Fix the auth bug
+const PLAN = `# Add dark mode
 ## Context
-Token validation skips the **expiry** check, so stale tokens still pass.
+Colors are hard-coded in **14** files, so nothing can switch them at once.
 ## Steps
-1. In \`src/auth/middleware.ts\`, reject missing tokens with \`AuthError\`.
-2. Verify with \`jwt.verify(token, SECRET, { maxAge: '1h' })\`.
-3. Add tests for missing, expired and valid tokens.
+1. Move every color into \`src/theme.ts\`, with a light and a dark value.
+2. Add a \`ThemeToggle\` to Settings and save the choice in \`localStorage\`.
+3. Follow the system setting until you pick one.
 ## Verification
-- \`npm test\` passes (8 tests).`;
+- \`npm test\` passes (12 tests).`;
 
 /** "Plan ready": the plan as markdown, Keep planning and Approve plan. */
 export function PlanBody() {
@@ -729,13 +729,13 @@ export function SwitcherBody({ at = 1 }: { at?: 0 | 1 | 2 }) {
             </div>
             <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
               <span className="text-[13px] leading-4 font-semibold" style={{ color: T.textPrimary }}>
-                api · fix auth bug
+                shop · add dark mode
               </span>
               <span className="text-[12px] leading-[15px]" style={{ color: T.textSecondary }}>
-                You: fix the auth bug in middleware
+                You: add a dark mode toggle to settings
               </span>
               <span className="text-[12px] leading-[15px]" style={{ color: T.blue }}>
-                Writing middleware.ts
+                Writing theme.ts
               </span>
             </div>
           </div>
@@ -751,8 +751,8 @@ export function SwitcherBody({ at = 1 }: { at?: 0 | 1 | 2 }) {
             style={{ boxShadow: RING, opacity: at === 0 ? 1 : 0, transition: "opacity 220ms ease-out" }}
           />
         </div>
-        <SwitcherRow mood="working" title="backend server" time="1h" lit={at === 1} />
-        <SwitcherRow mood="done" title="db · optimize queries" time="5h" lit={at === 2} />
+        <SwitcherRow mood="working" title="blog · rss feed" time="1h" lit={at === 1} />
+        <SwitcherRow mood="done" title="ios · release notes" time="5h" lit={at === 2} />
       </div>
       {/* The highlight: one ring that slides between the two rows. */}
       <span

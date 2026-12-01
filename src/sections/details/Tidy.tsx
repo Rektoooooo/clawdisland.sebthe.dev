@@ -6,9 +6,9 @@ import { Panel } from "./Panel";
 import { Stage, Tile, fit, useScene } from "./kit";
 
 const SESSIONS = [
-  { id: "a", title: "api · fix auth bug", time: "27m" },
-  { id: "b", title: "backend server", time: "1h" },
-  { id: "c", title: "db · optimize queries", time: "5h" },
+  { id: "a", title: "shop · add dark mode", time: "27m" },
+  { id: "b", title: "blog · rss feed", time: "1h" },
+  { id: "c", title: "ios · release notes", time: "5h" },
   { id: "d", title: "docs · update readme", time: "6h" },
 ];
 type Row = { slot: number; mood: MoodId };
