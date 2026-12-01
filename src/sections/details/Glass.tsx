@@ -39,8 +39,9 @@ export function Glass() {
                 className="absolute inset-0 bg-black transition-opacity duration-700"
                 style={{ opacity: s.glass ? 0 : 1 }}
               />
+              {/* Rounded itself: a backdrop-filter isn't clipped by its parent's rounded overflow. */}
               <div
-                className="absolute inset-0 transition-opacity duration-700"
+                className="absolute inset-0 rounded-[inherit] transition-opacity duration-700"
                 style={{
                   opacity: s.glass ? 1 : 0,
                   backdropFilter: "blur(20px) saturate(1.7)",
