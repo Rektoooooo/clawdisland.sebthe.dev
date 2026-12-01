@@ -1,0 +1,34 @@
+/* The selected app's timer: fills once per jump while the list plays on its own. */
+@keyframes works-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.works-progress {
+  transform-origin: left;
+  animation: works-progress linear both;
+}
+
+/* The landing ring settles onto what the jump picked. */
+@keyframes works-lit {
+  from {
+    opacity: 0;
+    transform: scale(1.08);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+.works-lit {
+  animation: works-lit 420ms var(--ease-out-soft) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .works-lit {
+    animation: none;
+  }
+}

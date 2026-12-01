@@ -718,6 +718,7 @@ export function SwitcherBody({ at = 1 }: { at?: 0 | 1 | 2 }) {
       <div className="flex flex-col px-3 pt-2 pb-1.5">
         {/* The current session, as a card: 12 padding, text 16 + 3 + 15 + 3 + 15. */}
         <div
+          data-cursor="session"
           className="relative mb-2 rounded-xl"
           style={{ background: T.card, boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.07)" }}
         >
