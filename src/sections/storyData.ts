@@ -84,7 +84,7 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     title: "Back to the session in one move.",
-    text: "⌃G opens your sessions from any app. Pick one and you land on its Terminal tab or the exact chat in the Claude app.",
+    text: "⌃G opens your sessions from any app. Pick one to land on its tab in Terminal, iTerm2 or Ghostty, tmux pane included, or its chat in the Claude app.",
     steps: [
       {
         term: 7,

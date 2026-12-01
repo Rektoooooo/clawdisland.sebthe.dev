@@ -15,8 +15,8 @@ const FACTS: { icon: LucideIcon; title: string; text: string }[] = [
   },
   {
     icon: MousePointerClick,
-    title: "Accessibility, once per click",
-    text: "Used only when you click a next-step choice, to press that one button.",
+    title: "Accessibility, only when you act",
+    text: "Only to press the next-step choice you click, or to open your session in the Claude app.",
   },
   { icon: Code2, title: "MIT licensed", text: "Open source, so you can read every line." },
 ];
