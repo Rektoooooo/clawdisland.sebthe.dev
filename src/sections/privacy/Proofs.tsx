@@ -6,7 +6,14 @@ import { cx } from "../../components/layout";
 import { Stage, Tile, useScene } from "../details/kit";
 
 /** The proof tiles are shorter than the Details ones: the room above is the picture, these back it up. */
-const STAGE = { height: 156 };
+const STAGE_H = 156;
+/**
+ * Three across on a laptop leaves each stage under 300px: the scenes then drop their side notes, wrap,
+ * or scale, and the stages grow a little so the wrapped lines still fit. Every tile in a row is as wide
+ * as the others, so they all switch together.
+ */
+const NARROW = 300;
+const stageStyle = (width: number) => ({ height: width > 0 && width < NARROW ? STAGE_H + 16 : STAGE_H });
 
 /* ---- Runs locally: the folder the island keeps its files in ----------------------------------- */
 
@@ -26,7 +33,8 @@ const FILES = [
 ];
 
 function LocalTile() {
-  const { ref, on, reduced } = useScene();
+  const { ref, on, reduced, width } = useScene();
+  const narrow = width > 0 && width < NARROW;
   const s = useTimeline<F>({
     timeline: FOLDER,
     initial: { sock: false, saved: false },
@@ -40,12 +48,17 @@ function LocalTile() {
       title="Runs locally"
       text="Hooks talk to the island over a Unix socket. Your session list is kept in sessions.json, on your Mac, and never leaves it."
       stage={
-        <Stage tint="green" stageRef={ref} style={STAGE}>
-          <div className="absolute inset-y-0 left-1/2 flex w-full max-w-[400px] -translate-x-1/2 flex-col justify-center px-5 sm:px-6">
+        <Stage tint="green" stageRef={ref} style={stageStyle(width)}>
+          <div
+            className={cx(
+              "absolute inset-y-0 left-1/2 flex w-full max-w-[400px] -translate-x-1/2 flex-col justify-center",
+              narrow ? "px-4" : "px-5 sm:px-6",
+            )}
+          >
             <div className="flex min-w-0 items-center gap-2 text-[13px]">
               <FolderClosed className="size-4 shrink-0 text-[#64d2ff]" strokeWidth={1.75} />
               <span className="font-medium text-ink/90">ClawdIsland</span>
-              <span className="truncate text-[11.5px] text-white/40">in Application Support</span>
+              {!narrow && <span className="truncate text-[11.5px] text-white/40">in Application Support</span>}
             </div>
             <ul className="mt-2.5 ml-[7.5px] flex flex-col gap-[7px] border-l border-white/10 pl-4">
               {FILES.map((f) => {
@@ -61,7 +74,9 @@ function LocalTile() {
                         boxShadow: lit ? `0 0 7px ${f.key === "sock" ? T.blue : T.green}` : "none",
                       }}
                     />
-                    <span className="truncate text-[11.5px] text-white/40">{f.what}</span>
+                    {width >= 270 || width === 0 ? (
+                      <span className="truncate text-[11.5px] text-white/40">{f.what}</span>
+                    ) : null}
                   </li>
                 );
               })}
@@ -85,7 +100,10 @@ const ASK: Timeline<U> = [
 const NEVER = ["No model call", "Nothing counted against your limits", "Your sign-in never read, stored or sent"];
 
 function UsageSourceTile() {
-  const { ref, on, reduced } = useScene();
+  const { ref, on, reduced, width } = useScene();
+  const narrow = width > 0 && width < NARROW;
+  // The answer, as much as fits: the numbers, or a word, or just the tick.
+  const room = width === 0 || width >= 330 ? "numbers" : width >= 280 ? "word" : "tick";
   const s = useTimeline<U>({
     timeline: ASK,
     initial: { asking: true },
@@ -99,8 +117,13 @@ function UsageSourceTile() {
       title="Usage limits, from Claude Code"
       text="Every 3 minutes it asks your installed claude, hidden, and reads the usage report it answers with. Claude Code uses its own sign-in."
       stage={
-        <Stage tint="green" stageRef={ref} style={STAGE}>
-          <div className="absolute inset-y-0 left-1/2 flex w-full max-w-[400px] -translate-x-1/2 flex-col justify-center gap-3 px-5 sm:px-6">
+        <Stage tint="green" stageRef={ref} style={stageStyle(width)}>
+          <div
+            className={cx(
+              "absolute inset-y-0 left-1/2 flex w-full max-w-[400px] -translate-x-1/2 flex-col justify-center gap-3",
+              narrow ? "px-4" : "px-5 sm:px-6",
+            )}
+          >
             <div
               className="flex h-9 min-w-0 items-center gap-2 rounded-lg px-3"
               style={{ background: T.codeBox, boxShadow: "inset 0 0 0 1px rgb(255 255 255 / 0.08)" }}
@@ -111,24 +134,25 @@ function UsageSourceTile() {
                 {s.asking ? (
                   <>
                     <LoaderCircle className="size-3 shrink-0 text-white/45 motion-safe:animate-spin" />
-                    <span className="text-white/45">asking</span>
+                    {room !== "tick" && <span className="text-white/45">asking</span>}
                   </>
                 ) : (
                   <>
                     <Check className="size-3 shrink-0" style={{ color: T.usageOK }} strokeWidth={2.5} />
-                    <span className="truncate font-system-mono" style={{ color: T.usageLabel }}>
-                      <span className="hidden sm:inline xl:max-[1399px]:hidden">5h 42% · 7d 18%</span>
-                      <span className="sm:hidden xl:max-[1399px]:inline">read</span>
-                    </span>
+                    {room !== "tick" && (
+                      <span className="font-system-mono" style={{ color: T.usageLabel }}>
+                        {room === "numbers" ? "5h 42% · 7d 18%" : "read"}
+                      </span>
+                    )}
                   </>
                 )}
               </span>
             </div>
             <ul className="flex flex-col gap-1.5">
               {NEVER.map((n) => (
-                <li key={n} className="flex min-w-0 items-center gap-2 text-[12.5px] text-ink/75">
-                  <Check className="size-3.5 shrink-0" style={{ color: T.usageOK }} strokeWidth={2.25} />
-                  <span className="truncate">{n}</span>
+                <li key={n} className="flex min-w-0 items-start gap-2 text-[12.5px] leading-[17px] text-ink/75">
+                  <Check className="mt-px size-3.5 shrink-0" style={{ color: T.usageOK }} strokeWidth={2.25} />
+                  <span>{n}</span>
                 </li>
               ))}
             </ul>
@@ -159,7 +183,8 @@ const PANEL = { x: 0, y: 0, w: 248, pad: 14 };
 const BUTTON = { x: PANEL.pad + (PANEL.w - 2 * PANEL.pad - 10) / 4, y: PANEL.pad + 17 + 8 + 15 };
 
 function AccessibilityTile() {
-  const { ref, on, reduced } = useScene();
+  const { ref, on, reduced, width } = useScene();
+  const scale = width > 0 ? Math.min(1, (width - 20) / BOX.w) : 1;
   const s = useTimeline<A>({
     timeline: PRESS,
     initial: { at: "rest", down: false, pressed: false, note: false },
@@ -174,10 +199,16 @@ function AccessibilityTile() {
       title="Accessibility, only when you act"
       text="Only to press the next-step choice you click, or to open your session in the Claude app. Nothing else."
       stage={
-        <Stage tint="green" stageRef={ref} style={STAGE}>
+        <Stage tint="green" stageRef={ref} style={stageStyle(width)}>
           <div
             className="absolute top-1/2 left-1/2"
-            style={{ width: BOX.w, height: BOX.h, marginLeft: -BOX.w / 2, marginTop: -BOX.h / 2 + 4 }}
+            style={{
+              width: BOX.w,
+              height: BOX.h,
+              marginLeft: -BOX.w / 2,
+              marginTop: -BOX.h / 2 + 4,
+              transform: scale < 1 ? `scale(${scale})` : undefined,
+            }}
           >
             {/* The island's part: its black glass, the ask, the two buttons. */}
             <div
@@ -232,7 +263,7 @@ function AccessibilityTile() {
 /** The three facts, each with a small scene that shows it. */
 export function Proofs() {
   return (
-    <ul className="grid gap-3 md:gap-4 xl:grid-cols-3">
+    <ul className="grid gap-3 md:gap-4 lg:grid-cols-3">
       {[LocalTile, UsageSourceTile, AccessibilityTile].map((Scene, i) => (
         <li key={i} className="flex">
           <Scene />

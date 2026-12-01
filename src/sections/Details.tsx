@@ -33,7 +33,7 @@ export function Details() {
         <div className="px-5 pb-14 sm:px-6 md:px-10 md:pb-24 xl:px-12">
           <ul id="details-grid" className="grid gap-3 md:grid-cols-2 md:gap-4 xl:grid-cols-4">
             {TILES.map(({ Scene, wide }, i) => (
-              <li key={i} className={cx("flex", wide && "md:col-span-2")}>
+              <li key={i} className={cx("flex", wide && "md:col-span-2 lg:col-span-1 xl:col-span-2")}>
                 <Reveal delay={(i % 4) * 80} threshold={0} className="flex w-full">
                   <Scene />
                 </Reveal>
