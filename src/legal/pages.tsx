@@ -146,6 +146,13 @@ function Privacy() {
             session's prompt box and press Send. It touches nothing else.
           </li>
           <li>
+            <B>macOS's own live activities.</B> To move out of the way when macOS 27 grows its camera pill (AirDrop, a
+            timer, a Shortcut, a call), Clawd Island reads the start and end lines of macOS's own live-activity log (
+            <Code>liveactivitiesd</Code>, through <Code>log stream</Code>), on your Mac. It sees only an activity's id
+            and the process that opened it, nothing about its content, and keeps nothing. AirPods are noticed when they
+            appear as an audio device.
+          </li>
+          <li>
             <B>StayAwake.</B> It's optional. Setting it up takes one macOS administrator prompt: you type your password
             into the system's own dialog, and Clawd Island never sees it.
           </li>
