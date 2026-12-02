@@ -1,48 +1,17 @@
-/* The selected app's timer: fills once per jump while the list plays on its own. */
-@keyframes works-progress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
+/* A soft glow under each logo, in the logo's own colour; brighter on the one facing you. */
+.works-glow {
+  position: absolute;
+  left: 10%;
+  right: 10%;
+  bottom: -16%;
+  height: 50%;
+  z-index: -1;
+  border-radius: 50%;
+  filter: blur(14px);
+  opacity: 0.5;
+  transition: opacity 400ms ease-out;
+  pointer-events: none;
 }
-.works-progress {
-  transform-origin: left;
-  animation: works-progress linear both;
-}
-
-/* The landing ring settles onto what the jump picked. */
-@keyframes works-lit {
-  from {
-    opacity: 0;
-    transform: scale(1.08);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-.works-lit {
-  animation: works-lit 420ms var(--ease-out-soft) both;
-}
-
-/* Each jump's windows fade in. */
-@keyframes works-enter {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.works-enter {
-  animation: works-enter 450ms ease-out both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .works-lit,
-  .works-enter {
-    animation: none;
-  }
+.works-orb[data-front="true"] .works-glow {
+  opacity: 0.95;
 }

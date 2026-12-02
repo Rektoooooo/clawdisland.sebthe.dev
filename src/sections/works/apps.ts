@@ -12,71 +12,70 @@ import kitty from "../../assets/apps/kitty.webp";
 import wezterm from "../../assets/apps/wezterm.webp";
 import alacritty from "../../assets/apps/alacritty.webp";
 
-/** Where Claude Code can run that a jump was tested in; the scene draws each one's window. */
-export type AppId = "terminal" | "iterm2" | "ghostty" | "tmux" | "vscode" | "claude" | "warp";
-
 /**
- * Where a click on a session (or ⌃G ↩) lands, per app: the README's "Works with" table. `exact` sorts
- * them into the list's two groups, the exact session or just the app, and the exact ones come first so
- * the scene steps through them in the order they're shown. VS Code lands on its exact terminal once its
- * switch in Settings › Integrations › Editors has installed the companion extension. The icons are each
- * vendor's own (the macOS app icon, or the official logo), sized to one icon grid.
+ * An app Claude Code runs in, and where a click on its session (or ⌃G ↩) lands: the README's "Works
+ * with" table. `exact`: the click opens the session itself (its tab, split, pane or terminal);
+ * otherwise the app comes forward. The icons are each vendor's own (the macOS app icon, or the
+ * official logo), sized to one icon grid.
  */
-export const APPS: { id: AppId; name: string; short: string; lands: string; icon: string; exact: boolean }[] = [
-  { id: "terminal", name: "Terminal", short: "Terminal", lands: "its exact tab", icon: terminal, exact: true },
-  { id: "iterm2", name: "iTerm2", short: "iTerm2", lands: "its exact tab or split", icon: iterm2, exact: true },
+export type App = {
+  id: string;
+  name: string;
+  lands: string;
+  icon: string;
+  exact: boolean;
+  /** The logo's own colour (read from the icon; a light gray for the gray ones): the glow under it. */
+  glow: string;
+};
+
+export const APPS: App[] = [
+  { id: "terminal", name: "Terminal", lands: "its exact tab", icon: terminal, exact: true, glow: "#c8c8d0" },
+  { id: "iterm2", name: "iTerm2", lands: "its exact tab or split", icon: iterm2, exact: true, glow: "#22c935" },
   {
     id: "ghostty",
-    name: "Ghostty 1.3 or later",
-    short: "Ghostty",
-    lands: "its exact tab or split",
+    name: "Ghostty",
+    lands: "its exact tab or split (1.3 or later)",
     icon: ghostty,
     exact: true,
+    glow: "#3a55f5",
   },
   {
     id: "tmux",
-    name: "tmux, inside any of those",
-    short: "tmux",
-    lands: "its tmux window and pane, then its tab",
+    name: "tmux",
+    lands: "its window and pane, then the tab showing it",
     icon: tmux,
     exact: true,
+    glow: "#2fd133",
   },
+  // The switch in Settings › Integrations › Editors installs the companion extension.
   {
     id: "vscode",
     name: "VS Code",
-    short: "VS Code",
-    lands: "its exact window and terminal",
+    lands: "its exact window and terminal, once switched on in Settings",
     icon: vscode,
     exact: true,
+    glow: "#1fa0f0",
   },
   {
     id: "claude",
-    name: "The Claude desktop app",
-    short: "Claude",
+    name: "Claude app",
     lands: "the session itself (with Accessibility on)",
     icon: claude,
     exact: true,
+    glow: "#e56945",
   },
   {
     id: "warp",
     name: "Warp",
-    short: "Warp",
-    lands: "it comes forward, but can't be told which tab",
+    lands: "comes forward (it can't be told which tab)",
     icon: warp,
     exact: false,
+    glow: "#d9d9de",
   },
+  { id: "cursor", name: "Cursor", lands: "comes forward", icon: cursor, exact: false, glow: "#b8b8c0" },
+  { id: "zed", name: "Zed", lands: "comes forward", icon: zed, exact: false, glow: "#b8b8c0" },
+  { id: "jetbrains", name: "JetBrains IDEs", lands: "come forward", icon: jetbrains, exact: false, glow: "#f92856" },
+  { id: "kitty", name: "kitty", lands: "comes forward", icon: kitty, exact: false, glow: "#c27a45" },
+  { id: "wezterm", name: "WezTerm", lands: "comes forward", icon: wezterm, exact: false, glow: "#6b68ff" },
+  { id: "alacritty", name: "Alacritty", lands: "comes forward", icon: alacritty, exact: false, glow: "#f0702a" },
 ];
-
-/** Everywhere else Claude Code runs: a click brings that app forward, like Warp. */
-export const OTHERS = {
-  name: "Other terminals and editors",
-  also: "Cursor, Zed, JetBrains IDEs, kitty, WezTerm, Alacritty…",
-  icons: [
-    { name: "Cursor", icon: cursor },
-    { name: "Zed", icon: zed },
-    { name: "JetBrains IDEs", icon: jetbrains },
-    { name: "kitty", icon: kitty },
-    { name: "WezTerm", icon: wezterm },
-    { name: "Alacritty", icon: alacritty },
-  ],
-};
