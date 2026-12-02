@@ -204,6 +204,79 @@ function Tmux({ tab, lit }: Props) {
   );
 }
 
+/**
+ * VS Code (Dark Modern): the file Claude is editing above, the terminal panel below with its list of
+ * terminals on the right. The jump selects the terminal running the session and lights it.
+ */
+function VSCode({ tab, lit }: Props) {
+  const terminals = ["zsh", "claude", "node"];
+  const at = tab ? 1 : 0;
+  const code = (w: string, c: string) => <span className="h-1.5 rounded-full" style={{ width: w, background: c }} />;
+  return (
+    <div className="flex font-system" style={{ height: 186 }}>
+      {/* The activity bar, Explorer selected. */}
+      <div className="flex w-[22px] shrink-0 flex-col items-center gap-2 border-r border-[#2b2b2b] pt-2">
+        {[0, 1, 2, 3].map((i) => (
+          <span
+            key={i}
+            className="size-[9px] rounded-[2px]"
+            style={{ background: i === 0 ? "rgb(255 255 255 / 0.6)" : "rgb(255 255 255 / 0.22)" }}
+          />
+        ))}
+      </div>
+      <div className="flex min-w-0 flex-1 flex-col">
+        <div className="flex h-5 shrink-0 items-stretch border-b border-[#2b2b2b] text-[9.5px]">
+          <span className="flex items-center border-t border-t-[#0078d4] bg-[#1f1f1f] px-2.5 text-white/85">
+            theme.ts
+          </span>
+          <span className="flex items-center px-2.5 text-white/40">settings.tsx</span>
+        </div>
+        <div className="flex shrink-0 flex-col gap-[7px] bg-[#1f1f1f] px-3 py-2.5" style={{ height: 40 }}>
+          <div className="flex gap-1.5">
+            {code("18%", "rgb(199 146 234 / 0.55)")}
+            {code("30%", "rgb(130 170 255 / 0.5)")}
+          </div>
+          <div className="flex gap-1.5 pl-3">
+            {code("26%", "rgb(255 255 255 / 0.2)")}
+            {code("34%", "rgb(195 232 141 / 0.45)")}
+          </div>
+        </div>
+        <div className="flex h-[18px] shrink-0 items-center gap-3 border-t border-[#2b2b2b] px-2.5 text-[8px] tracking-wide text-white/40">
+          <span>PROBLEMS</span>
+          <span>OUTPUT</span>
+          <span className="text-white/85 underline decoration-white/70 underline-offset-[3px]">TERMINAL</span>
+        </div>
+        <div className="flex min-h-0 flex-1">
+          <div className="relative min-w-0 flex-1 overflow-hidden">
+            {tab ? <ClaudeCode /> : <Shell lines={ZSH} />}
+            <Lit on={lit} radius={3} inset={2} />
+          </div>
+          <div className="flex w-[62px] shrink-0 flex-col gap-0.5 border-l border-[#2b2b2b] px-1 pt-1">
+            {terminals.map((t, i) => (
+              <div
+                key={t}
+                className="flex items-center gap-1 rounded-[3px] px-1 py-[2px] text-[9px]"
+                style={{
+                  background: i === at ? "rgb(255 255 255 / 0.09)" : "transparent",
+                  color: i === at ? "rgb(255 255 255 / 0.88)" : "rgb(255 255 255 / 0.45)",
+                  transition: "background 220ms ease-out, color 220ms ease-out",
+                }}
+              >
+                <span className="font-system-mono text-[7.5px] opacity-70">&gt;_</span>
+                {t}
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex h-4 shrink-0 items-center gap-2 border-t border-[#2b2b2b] text-[8.5px] text-white/45">
+          <span className="h-full w-[22px] bg-[#0078d4]" />
+          <span>main</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The Claude app: its sidebar, the session selected and open. */
 function ClaudeApp({ tab, lit }: Props) {
   const items = ["blog · rss feed", "shop · add dark mode", "ios · release notes"];
@@ -273,6 +346,7 @@ const LOOK: Record<AppId, { title?: string; bg: string; titleBar: string; Body: 
   iterm2: { title: "api (claude)", bg: "#000", titleBar: "#1f1f1f", Body: ITerm },
   ghostty: { title: "claude", bg: "#22232d", titleBar: "#22232d", Body: Ghostty },
   tmux: { title: "tmux", bg: "#1d1d20", titleBar: "#2a2a2e", Body: Tmux },
+  vscode: { title: "theme.ts — shop", bg: "#181818", titleBar: "#181818", Body: VSCode },
   claude: { bg: "#262624", titleBar: "#1f1e1d", Body: ClaudeApp },
   warp: { bg: "#1a1a1a", titleBar: "#151515", Body: () => <WarpApp /> },
 };

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useRef, useState, type ReactNode } from "react";
 import { Reveal } from "../components/Reveal";
 import { Rail, Section, headerPad, cx } from "../components/layout";
 import { SectionHeader, Sym } from "../components/typography";
@@ -17,10 +17,135 @@ function frozenFromUrl(): { pick: number; t: number } | null {
   return { pick, t: q.has("wt") && Number.isFinite(t) ? t : LANDED_MS };
 }
 
+type App = (typeof APPS)[number];
+
+/** An icon button and the gap after it, in px: where the highlight slides to. */
+const ICON = 48;
+const GAP = 8;
+
+/** One line under a group's icons. Every line sits in the same cell, only one shown, so the group
+ * keeps the tallest line's height and nothing below it moves while the list cycles. */
+function Line({ shown, children }: { shown: boolean; children: ReactNode }) {
+  return (
+    <p
+      aria-hidden={!shown}
+      className={cx(
+        "col-start-1 row-start-1 flex flex-col transition-[opacity,translate] duration-300 ease-out-soft motion-reduce:transition-none",
+        shown ? "opacity-100" : "pointer-events-none opacity-0",
+      )}
+      style={{ translate: shown ? "0 0" : "0 4px" }}
+    >
+      {children}
+    </p>
+  );
+}
+
 /**
- * Where a click on a session (or ⌃G ↩) lands, per app. The list says it for every app; beside it a
- * scene plays the jump into the selected one, and the list steps through them on its own until you
- * pick one. Only what was tested reads as supported: the rest sit apart, marked "not tested yet".
+ * One group, by where a click on a session lands: its apps as a row of icons, a highlight that
+ * slides to the picked one (with its timer while the list plays on its own), and a line under them
+ * that switches to where that app lands. With none of its apps picked, the line names them all.
+ * `others` are apps the scene doesn't draw: shown after a divider, not pickable.
+ */
+function Group({
+  title,
+  summary,
+  members,
+  pick,
+  onPick,
+  timer,
+  others = [],
+}: {
+  title: string;
+  summary: string;
+  members: { a: App; i: number }[];
+  pick: number;
+  onPick: (i: number) => void;
+  timer: ReactNode;
+  others?: { name: string; icon: string }[];
+}) {
+  const at = members.findIndex((m) => m.i === pick);
+  return (
+    <div>
+      <p className="pb-2.5 text-[13px] leading-5 font-medium text-muted-foreground">{title}</p>
+      <div className="flex items-center">
+        <div className="relative flex" style={{ gap: GAP }}>
+          <span
+            aria-hidden="true"
+            className="absolute top-0 left-0 overflow-hidden rounded-xl bg-white/[0.07] ring-1 ring-white/10 transition-[transform,opacity] duration-500 ease-out-soft motion-reduce:transition-none"
+            style={{
+              width: ICON,
+              height: ICON,
+              transform: `translateX(${Math.max(at, 0) * (ICON + GAP)}px)`,
+              opacity: at < 0 ? 0 : 1,
+            }}
+          >
+            {at >= 0 && timer}
+          </span>
+          {members.map(({ a, i }) => (
+            <button
+              key={a.id}
+              type="button"
+              aria-pressed={i === pick}
+              aria-label={`${a.name}: ${a.lands}`}
+              title={a.name}
+              onClick={() => onPick(i)}
+              className="group relative grid cursor-pointer place-items-center rounded-xl"
+              style={{ width: ICON, height: ICON }}
+            >
+              <img
+                src={a.icon}
+                alt=""
+                width={36}
+                height={36}
+                draggable={false}
+                className={cx(
+                  "size-9 transition-[opacity,scale] duration-300 ease-out-soft",
+                  i === pick ? "scale-110 opacity-100" : "opacity-60 group-hover:opacity-90",
+                )}
+              />
+            </button>
+          ))}
+        </div>
+        {others.length > 0 && (
+          <>
+            <span aria-hidden="true" className="mx-3 h-6 w-px shrink-0 bg-white/10" />
+            <div className="flex gap-1.5">
+              {others.map((o) => (
+                <img
+                  key={o.name}
+                  src={o.icon}
+                  alt={o.name}
+                  title={o.name}
+                  width={32}
+                  height={32}
+                  className="size-8 opacity-60"
+                  draggable={false}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+      <div className="mt-2.5 grid text-[14px] leading-5">
+        <Line shown={at < 0}>
+          <span className="text-muted-foreground">{summary}</span>
+        </Line>
+        {members.map(({ a, i }) => (
+          <Line key={a.id} shown={i === pick}>
+            <span className="text-ink">{a.name}</span>
+            <span className="text-muted-foreground">{a.lands}</span>
+          </Line>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Where a click on a session (or ⌃G ↩) lands, per app: two rows of icons, grouped by where a click
+ * lands (the exact session, or just the app), each with a line that says it for the picked one. Beside
+ * them a scene plays the jump into the picked app, and the icons step through on their own until you
+ * pick one.
  */
 export function WorksWith() {
   const frozen = useRef(frozenFromUrl()).current;
@@ -48,6 +173,18 @@ export function WorksWith() {
   const scale = fit(width, SCENE_W - 60, 1.22, 0.6);
   const shift = Math.min(0, width / 2 - (SCENE_W * scale) / 2 - 6);
   const app = APPS[pick];
+  const exact = APPS.flatMap((a, i) => (a.exact ? [{ a, i }] : []));
+  const forward = APPS.flatMap((a, i) => (a.exact ? [] : [{ a, i }]));
+  // The picked app's timer, filling once per jump while the icons step through on their own.
+  const timer = playing && (
+    <span className="absolute inset-x-2.5 bottom-1 h-[2px] overflow-hidden rounded-full">
+      <span
+        key={`${pick}:${run}`}
+        className="works-progress block h-full bg-brand/80"
+        style={{ animationDuration: `${JUMP_MS}ms`, animationPlayState: on ? "running" : "paused" }}
+      />
+    </span>
+  );
 
   return (
     <Section id="works-with">
@@ -79,109 +216,34 @@ export function WorksWith() {
                       onDone={next}
                     />
                   </Stage>
-                  {/* Which app the scene shows (the list says it for screen readers). Every caption sits in
-                      the same cell, only the picked one visible, so the card keeps the tallest one's height
-                      and the list under it on a phone never moves while it cycles. */}
-                  <div aria-hidden="true" className="grid px-1.5 pt-2.5 pb-0.5 text-[13px] leading-5">
-                    {APPS.map((a, i) => (
-                      <p
-                        key={a.id}
-                        className={cx("col-start-1 row-start-1 flex items-start gap-2", i !== pick && "invisible")}
-                      >
-                        <img src={a.icon} alt="" width={20} height={20} className="size-5 shrink-0" draggable={false} />
-                        <span className="shrink-0 font-medium text-ink/90">{a.short}</span>
-                        <span className="min-w-0 text-muted-foreground">{a.lands}</span>
-                      </p>
-                    ))}
-                  </div>
                 </div>
               </div>
 
-              <div className="lg:order-1">
-                <ul className="flex flex-col gap-1">
-                  {APPS.map((a, i) => {
-                    const sel = i === pick;
-                    return (
-                      <li key={a.id}>
-                        <button
-                          type="button"
-                          aria-pressed={sel}
-                          onClick={() => choose(i)}
-                          className={cx(
-                            "relative flex w-full cursor-pointer items-center gap-3.5 overflow-hidden rounded-xl px-3 py-2.5 text-left transition-colors duration-200",
-                            sel ? "bg-white/[0.06] ring-1 ring-white/10" : "hover:bg-white/[0.03]",
-                          )}
-                        >
-                          <img
-                            src={a.icon}
-                            alt=""
-                            width={40}
-                            height={40}
-                            className="size-10 shrink-0"
-                            draggable={false}
-                          />
-                          <span className="min-w-0 flex-1">
-                            <span className={cx("block text-[15px] leading-6", sel ? "text-ink" : "text-ink/85")}>
-                              {a.name}
-                            </span>
-                            <span
-                              className={cx(
-                                "block text-[14px] leading-5",
-                                a.exact ? "text-ink/60" : "text-muted-foreground",
-                              )}
-                            >
-                              {a.lands}
-                            </span>
-                          </span>
-                          {sel && playing && (
-                            <span aria-hidden="true" className="absolute inset-x-3 bottom-0 h-px overflow-hidden">
-                              <span
-                                key={`${pick}:${run}`}
-                                className="works-progress block h-full bg-brand/70"
-                                style={{
-                                  animationDuration: `${JUMP_MS}ms`,
-                                  animationPlayState: on ? "running" : "paused",
-                                }}
-                              />
-                            </span>
-                          )}
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ul>
+              <div className="flex flex-col gap-7 lg:order-1 lg:self-center">
+                <Group
+                  title="Opens the exact session"
+                  summary="Terminal, iTerm2, Ghostty, tmux, VS Code and the Claude app"
+                  members={exact}
+                  pick={pick}
+                  onPick={choose}
+                  timer={timer}
+                />
+                <Group
+                  title="Brings the app forward"
+                  summary={`Warp, ${OTHERS.also}`}
+                  members={forward}
+                  pick={pick}
+                  onPick={choose}
+                  timer={timer}
+                  others={OTHERS.icons}
+                />
               </div>
-            </div>
-            {/* Untested: apart from the list and the scene, smaller, and marked. */}
-            <div className="mt-6 flex flex-col gap-3 rounded-xl border border-dashed border-white/10 px-4 py-4 lg:flex-row lg:items-center lg:gap-6">
-              <div className="flex shrink-0 flex-wrap gap-1.5" aria-hidden="true">
-                {OTHERS.icons.map((o) => (
-                  <img
-                    key={o.name}
-                    src={o.icon}
-                    alt=""
-                    title={o.name}
-                    width={28}
-                    height={28}
-                    className="size-7 opacity-75"
-                    draggable={false}
-                  />
-                ))}
-              </div>
-              <div className="min-w-0 flex-1">
-                <p className="text-[15px] leading-6 text-ink/60">{OTHERS.name}</p>
-                <p className="text-[13px] leading-5 text-muted-foreground">{OTHERS.also}</p>
-              </div>
-              <p className="inline-flex shrink-0 flex-wrap items-center gap-x-2 gap-y-1.5 text-[14px] leading-5 text-muted-foreground">
-                {OTHERS.lands}
-                <span className="inline-flex h-5 items-center rounded-md border border-white/12 px-1.5 text-[11.5px] leading-none whitespace-nowrap text-ink/70">
-                  not tested yet
-                </span>
-              </p>
             </div>
 
-            <p className="mt-4 px-1 text-sm text-muted-foreground">
-              The first jump into Terminal, iTerm2 or Ghostty asks macOS for permission to control that app.
+            <p className="mt-8 px-1 text-sm text-muted-foreground lg:mt-6">
+              The first jump into Terminal, iTerm2 or Ghostty asks macOS for permission to control that app. VS Code
+              needs its switch on in Settings › Integrations, and its first jump asks to let Clawd Island&apos;s
+              extension open a link: tick &ldquo;Do not ask me again&rdquo;.
             </p>
           </Reveal>
         </div>

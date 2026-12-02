@@ -13,12 +13,14 @@ import wezterm from "../../assets/apps/wezterm.webp";
 import alacritty from "../../assets/apps/alacritty.webp";
 
 /** Where Claude Code can run that a jump was tested in; the scene draws each one's window. */
-export type AppId = "terminal" | "iterm2" | "ghostty" | "tmux" | "claude" | "warp";
+export type AppId = "terminal" | "iterm2" | "ghostty" | "tmux" | "vscode" | "claude" | "warp";
 
 /**
- * Where a click on a session (or ⌃G ↩) lands, per app: the README's "Works with" table. Only what was
- * tested on real installs is listed here; Warp lands on the app only. The icons are each vendor's own
- * (the macOS app icon, or the official logo), sized to one icon grid.
+ * Where a click on a session (or ⌃G ↩) lands, per app: the README's "Works with" table. `exact` sorts
+ * them into the list's two groups, the exact session or just the app, and the exact ones come first so
+ * the scene steps through them in the order they're shown. VS Code lands on its exact terminal once its
+ * switch in Settings › Integrations › Editors has installed the companion extension. The icons are each
+ * vendor's own (the macOS app icon, or the official logo), sized to one icon grid.
  */
 export const APPS: { id: AppId; name: string; short: string; lands: string; icon: string; exact: boolean }[] = [
   { id: "terminal", name: "Terminal", short: "Terminal", lands: "its exact tab", icon: terminal, exact: true },
@@ -35,8 +37,16 @@ export const APPS: { id: AppId; name: string; short: string; lands: string; icon
     id: "tmux",
     name: "tmux, inside any of those",
     short: "tmux",
-    lands: "its tmux window and pane, then the tab showing that tmux",
+    lands: "its tmux window and pane, then its tab",
     icon: tmux,
+    exact: true,
+  },
+  {
+    id: "vscode",
+    name: "VS Code",
+    short: "VS Code",
+    lands: "its exact window and terminal",
+    icon: vscode,
     exact: true,
   },
   {
@@ -51,19 +61,17 @@ export const APPS: { id: AppId; name: string; short: string; lands: string; icon
     id: "warp",
     name: "Warp",
     short: "Warp",
-    lands: "Warp comes forward (Warp can't be told which tab)",
+    lands: "it comes forward, but can't be told which tab",
     icon: warp,
     exact: false,
   },
 ];
 
-/** Not tested yet: a click is expected to bring the app forward, nothing more. */
+/** Everywhere else Claude Code runs: a click brings that app forward, like Warp. */
 export const OTHERS = {
   name: "Other terminals and editors",
-  also: "VS Code, Cursor, Zed, JetBrains IDEs, kitty, WezTerm, Alacritty…",
-  lands: "expected to bring that app forward",
+  also: "Cursor, Zed, JetBrains IDEs, kitty, WezTerm, Alacritty…",
   icons: [
-    { name: "VS Code", icon: vscode },
     { name: "Cursor", icon: cursor },
     { name: "Zed", icon: zed },
     { name: "JetBrains IDEs", icon: jetbrains },
