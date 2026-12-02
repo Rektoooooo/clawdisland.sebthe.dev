@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
+  <channel>
+    <title>Clawd Island</title>
+    <item>
+      <title>1.0.0</title>
+      <pubDate>Wed, 02 Dec 2026 23:49:47 +0000</pubDate>
+      <sparkle:version>86</sparkle:version>
+      <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.0/ClawdIsland-1.0.0.zip" sparkle:edSignature="RCWAEGw9WZ6WmFyoUnPNgbt0JiYmzBOM4V2tpTCR7ExrfdffG1VB+4H8Pj4/JY+RUSxrca6vrlMqr5BJpZMfBQ==" length="4120177" type="application/octet-stream"/>
+    </item>
+  </channel>
+</rss>
