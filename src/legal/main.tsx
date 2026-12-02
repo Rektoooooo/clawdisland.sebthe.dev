@@ -4,6 +4,7 @@ import "@fontsource-variable/geist";
 import "@fontsource-variable/geist-mono";
 import "../index.css";
 import { LEGAL_PAGES, type LegalSlug } from "../lib/legal";
+import { startLiveFavicon } from "../lib/liveFavicon";
 import { LegalPage } from "./LegalPage";
 
 /** Each legal page's HTML names its page on the root: `<div id="root" data-page="terms">`. */
@@ -16,3 +17,4 @@ createRoot(root).render(
     <LegalPage slug={slug} />
   </StrictMode>,
 );
+startLiveFavicon();
