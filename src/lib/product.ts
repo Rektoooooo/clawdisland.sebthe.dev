@@ -3,9 +3,12 @@
  * Checked in Polar on 2026-12-02: three one-time products on one checkout link, keys that never expire.
  */
 
+/** The public repo for downloads, release notes and issues (no source). */
+const RELEASES = "https://github.com/Rektoooooo/clawd-island-releases";
 /** The release script uploads a fixed-name copy of each DMG, so this always serves the newest release. */
-export const DOWNLOAD_URL =
-  "https://github.com/Rektoooooo/clawdisland.sebthe.dev/releases/latest/download/ClawdIsland.dmg";
+export const DOWNLOAD_URL = `${RELEASES}/releases/latest/download/ClawdIsland.dmg`;
+/** A new issue: bug report or idea. The app's "Report a Problem…" opens the bug form with its details filled in. */
+export const ISSUES_URL = `${RELEASES}/issues/new/choose`;
 /** Polar's checkout, offering all three tiers. */
 export const BUY_URL = "https://buy.polar.sh/polar_cl_KtEBSMr5BEVVQVHYOSi2d5hjpHhQRxB59aNVT0kGTdg";
 /** Where buyers find their key, receipts and invoices: they sign in with the email they bought with. */

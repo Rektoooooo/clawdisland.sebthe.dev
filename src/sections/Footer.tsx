@@ -3,7 +3,7 @@ import { Container } from "../components/layout";
 import { Logo } from "../components/Logo";
 import { LEGAL, LEGAL_PAGES, legalHref } from "../lib/legal";
 import { AIRFLOW, BOW, PERSONAL_SITE } from "../lib/links";
-import { BUY_URL, DOWNLOAD_URL, PORTAL_URL } from "../lib/product";
+import { BUY_URL, DOWNLOAD_URL, ISSUES_URL, PORTAL_URL } from "../lib/product";
 
 type Link = { label: string; href: string; external?: boolean };
 
@@ -14,6 +14,7 @@ const COLUMNS: { title: string; links: Link[] }[] = [
       { label: "Download", href: DOWNLOAD_URL },
       { label: "Buy a license", href: BUY_URL, external: true },
       { label: "Find your license key", href: PORTAL_URL, external: true },
+      { label: "Report a problem", href: ISSUES_URL, external: true },
     ],
   },
   { title: "Legal", links: LEGAL_PAGES.map((p) => ({ label: p.label, href: legalHref(p.slug) })) },

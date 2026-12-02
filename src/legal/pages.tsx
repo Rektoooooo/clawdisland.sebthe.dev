@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { Email, Fact } from "../components/Fact";
 import { LEGAL, type LegalSlug } from "../lib/legal";
-import { PORTAL_URL, TRIAL_DAYS } from "../lib/product";
+import { ISSUES_URL, PORTAL_URL, TRIAL_DAYS } from "../lib/product";
 import { B, Code, List, Out, Part } from "./kit";
 
 /*
@@ -114,6 +114,11 @@ function Privacy() {
             <Code>~/Library/{SUPPORT}/license.json</Code>, readable by you only.
           </li>
         </List>
+        <p>
+          Report a Problem… (in the island's menu and in Settings › About) opens GitHub's new-issue page in your
+          browser, with the app's version, your macOS version and your Mac's model filled in. You see every field, and
+          nothing is posted until you press Submit. Issues on GitHub are public.
+        </p>
       </Part>
       <Part title="What stays on your Mac">
         <List>
@@ -221,7 +226,12 @@ function Contact() {
     <>
       <Part title="Help">
         <p>
-          Questions, bugs or a refund: write to <Email value={LEGAL.email} />.
+          <B>Bugs and ideas:</B> open an issue on <Out href={ISSUES_URL}>GitHub</Out>. Issues are public, so leave out
+          anything private. In the app, Report a Problem… (in the island's menu and in Settings › About) opens the same
+          form with the app's version, your macOS version and your Mac's model filled in.
+        </p>
+        <p>
+          <B>Billing, refunds and private questions:</B> write to <Email value={LEGAL.email} />.
         </p>
       </Part>
       <Part title="Your license">
