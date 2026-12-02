@@ -1,41 +1,73 @@
-import icon from "../assets/icon.png";
+import { Fact } from "../components/Fact";
 import { Container } from "../components/layout";
-import { BOW } from "../lib/links";
+import { Logo } from "../components/Logo";
+import { LEGAL, LEGAL_PAGES, legalHref } from "../lib/legal";
+import { AIRFLOW, BOW, PERSONAL_SITE } from "../lib/links";
+import { BUY_URL, DOWNLOAD_URL, PORTAL_URL } from "../lib/product";
 
-const LINKS = [
-  { label: "Bow", href: BOW },
+type Link = { label: string; href: string; external?: boolean };
+
+const COLUMNS: { title: string; links: Link[] }[] = [
+  {
+    title: "Clawd Island",
+    links: [
+      { label: "Download", href: DOWNLOAD_URL },
+      { label: "Buy a license", href: BUY_URL, external: true },
+      { label: "Find your license key", href: PORTAL_URL, external: true },
+    ],
+  },
+  { title: "Legal", links: LEGAL_PAGES.map((p) => ({ label: p.label, href: legalHref(p.slug) })) },
+  {
+    title: "More",
+    links: [
+      { label: "Bow", href: BOW, external: true },
+      { label: "Airflow", href: AIRFLOW, external: true },
+      { label: "sebthe.dev", href: PERSONAL_SITE, external: true },
+    ],
+  },
 ];
 
-export function Footer() {
+/** `home` is where the logo goes: the top of the home page, or the home page from a legal page. */
+export function Footer({ home = "#top" }: { home?: string }) {
   return (
     <footer>
       <Container className="py-12 md:py-16">
-        <div className="flex flex-col gap-8 md:flex-row md:items-start md:justify-between">
-          <div>
-            <a href="#top" className="inline-flex items-center gap-2.5" aria-label="Clawd Island, back to the top">
-              <img src={icon} alt="" width={28} height={28} className="size-7 rounded-[7px]" />
-              <span className="font-display text-lg font-[550] tracking-[-0.02em]">Clawd Island</span>
-            </a>
-          </div>
-          <ul className="flex gap-6 text-sm font-medium">
-            {LINKS.map((l) => (
-              <li key={l.label}>
-                <a
-                  href={l.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-ink/90 transition-colors hover:text-ink/55"
-                >
-                  {l.label}
-                </a>
-              </li>
+        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+          <Logo
+            href={home}
+            label={home === "#top" ? "Clawd Island, back to the top" : "Clawd Island home"}
+            className="w-fit"
+          />
+          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 md:gap-x-16">
+            {COLUMNS.map((col) => (
+              <div key={col.title}>
+                <h2 className="text-xs font-medium tracking-[0.04em] text-muted-foreground uppercase">{col.title}</h2>
+                <ul className="mt-3.5 flex flex-col gap-2.5 text-sm font-medium">
+                  {col.links.map((l) => (
+                    <li key={l.label}>
+                      <a
+                        href={l.href}
+                        {...(l.external ? { target: "_blank", rel: "noopener" } : {})}
+                        className="text-ink/90 transition-colors hover:text-ink/55"
+                      >
+                        {l.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ))}
-          </ul>
+          </nav>
         </div>
-        <p className="mt-10 max-w-3xl text-xs leading-5 text-muted-foreground/80">
-          Inspired by Vibe Island. Not affiliated with Anthropic or Vibe Island. Claude and Claude Code are trademarks
-          of Anthropic.
-        </p>
+        <div className="mt-12 max-w-3xl space-y-2 text-xs leading-5 text-muted-foreground/80">
+          <p>
+            Clawd Island is an independent app. It isn't affiliated with or endorsed by Anthropic. Claude and Claude
+            Code are trademarks of Anthropic, PBC.
+          </p>
+          <p>
+            © {LEGAL.year} <Fact value={LEGAL.seller} />
+          </p>
+        </div>
       </Container>
     </footer>
   );

@@ -1,7 +1,6 @@
 import { HeroNav } from "../components/Nav";
-import { Actions } from "../components/Buttons";
+import { Actions, Fineprint } from "../components/Buttons";
 import { Container } from "../components/layout";
-import { MACOS_LINE } from "../lib/links";
 import { HeroBackdrop } from "../illustrations/HeroBackdrop";
 import { HeroStage } from "../illustrations/HeroStage";
 
@@ -16,7 +15,7 @@ export function Hero() {
             style={{ animationDelay: "80ms" }}
             className="mb-7 inline-flex min-h-7 animate-fade-up items-center rounded-full border border-white/10 bg-white/[0.03] px-3 font-display text-xs font-[550] tracking-[0.01em] text-ink/75"
           >
-            Coming soon · for Claude Code
+            Now available · for Claude Code
           </p>
           <h1
             style={{ animationDelay: "160ms" }}
@@ -35,9 +34,7 @@ export function Hero() {
           <div style={{ animationDelay: "320ms" }} className="mt-7 w-full animate-fade-up">
             <Actions center />
           </div>
-          <p style={{ animationDelay: "400ms" }} className="mt-5 animate-fade-up text-sm text-muted-foreground">
-            {MACOS_LINE}
-          </p>
+          <Fineprint style={{ animationDelay: "400ms" }} className="mt-5 animate-fade-up" />
         </header>
         <div className="pb-14 md:pb-24">
           <HeroStage />

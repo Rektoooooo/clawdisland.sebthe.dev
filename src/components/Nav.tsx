@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { ArrowUpRight, Menu as MenuIcon, X } from "lucide-react";
 import { Logo } from "./Logo";
-import { ComingSoon } from "./Buttons";
+import { Actions, DownloadButton } from "./Buttons";
 import { Container, cx } from "./layout";
+import { LedClock } from "./led";
 
 type NavEntry = { label: string; href: string };
 
@@ -73,7 +74,7 @@ function MobileMenu({ onClose }: { onClose: () => void }) {
             </a>
           </div>
         ))}
-        <ComingSoon className="mt-8" />
+        <Actions className="mt-8" />
       </nav>
     </div>
   );
@@ -86,7 +87,7 @@ function NavBar() {
       <Logo />
       <NavLinks />
       <div className="flex items-center gap-2">
-        <ComingSoon size="sm" className="hidden sm:inline-flex" />
+        <DownloadButton size="sm" label="Download" className="hidden sm:inline-flex" />
         <button
           type="button"
           aria-label="Open menu"
@@ -139,9 +140,12 @@ export function StickyNav({ heroId = "top" }: { heroId?: string }) {
         stuck ? "opacity-100" : "pointer-events-none -translate-y-1 opacity-0",
       )}
     >
-      <Container className="relative flex h-14 items-center justify-between gap-4">
-        <NavBar />
-      </Container>
+      {/* Hidden until stuck: its Clawd rests meanwhile. */}
+      <LedClock.Provider value={{ paused: !stuck }}>
+        <Container className="relative flex h-14 items-center justify-between gap-4">
+          <NavBar />
+        </Container>
+      </LedClock.Provider>
     </nav>
   );
 }

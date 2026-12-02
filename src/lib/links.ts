@@ -1,2 +1,4 @@
+/** The developer's other apps and site, linked from the footer. */
 export const BOW = "https://bowbrowser.sebthe.dev";
-export const MACOS_LINE = "macOS 14 or later · Apple silicon";
+export const AIRFLOW = "https://airflow.sebthe.dev";
+export const PERSONAL_SITE = "https://sebthe.dev";

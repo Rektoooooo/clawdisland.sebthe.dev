@@ -1,10 +1,9 @@
 import { useRef } from "react";
-import { Actions } from "../components/Buttons";
+import { Actions, Fineprint } from "../components/Buttons";
 import { Container } from "../components/layout";
 import { H2 } from "../components/typography";
 import { Reveal } from "../components/Reveal";
 import { LedClock } from "../components/led";
-import { MACOS_LINE } from "../lib/links";
 import { usePrefersReducedMotion, useOnScreen } from "../lib/motion";
 import { useTimeline, type Timeline } from "../lib/useTimeline";
 import { Island } from "../illustrations/island/Island";
@@ -111,10 +110,11 @@ export function Closing() {
           <H2 className="mx-auto max-w-3xl text-4xl leading-[1.05] tracking-[-0.035em] sm:text-5xl sm:leading-[1.05] xl:text-[4.25rem] xl:leading-[1.03]">
             Give Claude the home it deserves.
           </H2>
-          <div className="mt-10">
+          {/* The app's fallback buy link is /#pricing. */}
+          <div id="pricing" className="mt-10 scroll-mt-24">
             <Actions center />
+            <Fineprint className="mt-5" />
           </div>
-          <p className="mt-5 text-sm text-muted-foreground">{MACOS_LINE}</p>
         </Reveal>
       </Container>
     </section>
