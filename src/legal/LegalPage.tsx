@@ -1,6 +1,5 @@
-import { DownloadButton } from "../components/Buttons";
 import { Container } from "../components/layout";
-import { Logo } from "../components/Logo";
+import { PageHeader } from "../components/PageHeader";
 import { Footer } from "../sections/Footer";
 import { LEGAL, type LegalSlug } from "../lib/legal";
 import { PAGES } from "./pages";
@@ -11,12 +10,7 @@ export function LegalPage({ slug }: { slug: LegalSlug }) {
   return (
     // A short page still puts the footer at the bottom of the window.
     <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-white/6 font-display">
-        <Container className="flex h-14 items-center justify-between gap-4">
-          <Logo href="/" />
-          <DownloadButton size="sm" label="Download" />
-        </Container>
-      </header>
+      <PageHeader />
       <main className="flex-1 border-b border-white/6">
         <Container>
           <article className="mx-auto max-w-2xl pt-14 pb-20 md:pt-20 md:pb-28">

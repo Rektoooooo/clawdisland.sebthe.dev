@@ -12,6 +12,7 @@ export const NAV: NavEntry[] = [
   { label: "Clawd", href: "#clawd" },
   { label: "Shortcuts", href: "#shortcuts" },
   { label: "Privacy", href: "#privacy" },
+  { label: "What’s new", href: "/changelog/" },
 ];
 
 const isExternal = (href: string) => href.startsWith("http");

@@ -1,0 +1,141 @@
+/*
+ * The changelog's timeline (src/changelog/render.ts): a rail of small LEDs joins the releases, and the newest
+ * one is lit in Clawd's coral. On a phone the rail runs down the left edge; from 768px the dates get their own
+ * column and the rail runs between them and the notes.
+ */
+.cl-timeline {
+  --node: 12px;
+  /* The node's centre, from the top of its entry: on the date row, or on the title's first line. */
+  --node-y: 10px;
+  --rail-x: 6px;
+  position: relative;
+  isolation: isolate;
+}
+
+.cl-entry {
+  position: relative;
+  display: grid;
+  padding: 0 0 4rem 2.25rem;
+}
+
+@media (min-width: 48rem) {
+  .cl-timeline {
+    --node-y: 17px;
+    --rail-x: calc(10rem + 1.75rem);
+  }
+  .cl-entry {
+    grid-template-columns: 10rem minmax(0, 1fr);
+    column-gap: 3.5rem;
+    padding: 0 0 6rem;
+  }
+}
+
+/* One LED per release, shaped like the island's (a rounded square with a highlight on top). */
+.cl-node {
+  position: absolute;
+  left: calc(var(--rail-x) - var(--node) / 2);
+  top: calc(var(--node-y) - var(--node) / 2);
+  width: var(--node);
+  height: var(--node);
+  border-radius: 3px;
+  background: rgb(255 255 255 / 0.14);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.16);
+}
+
+.is-latest .cl-node {
+  background: var(--color-brand);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.4),
+    0 0 6px 1px rgb(217 119 87 / 0.8),
+    0 0 24px 6px rgb(217 119 87 / 0.3);
+  animation: cl-glow 3.2s ease-in-out infinite;
+}
+
+@keyframes cl-glow {
+  50% {
+    box-shadow:
+      inset 0 1px 0 rgb(255 255 255 / 0.4),
+      0 0 4px 0 rgb(217 119 87 / 0.6),
+      0 0 14px 3px rgb(217 119 87 / 0.16);
+  }
+}
+
+/* The rail from this release's LED down to the next one's: a column of small dots. */
+.cl-rail {
+  position: absolute;
+  left: calc(var(--rail-x) - 3px);
+  width: 6px;
+  top: calc(var(--node-y) + var(--node) / 2 + 6px);
+  bottom: calc(var(--node) / 2 + 6px - var(--node-y));
+  background: radial-gradient(circle, rgb(255 255 255 / 0.18) 0 1.1px, transparent 1.6px) center top / 6px 8px repeat-y;
+}
+
+/* Below the newest release the dots are lit too, fading back to grey. */
+.is-latest .cl-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle, var(--color-brand) 0 1.1px, transparent 1.6px) center top / 6px 8px repeat-y;
+  mask-image: linear-gradient(#000, transparent 18rem);
+}
+
+/* The oldest release's rail fades out into the page. */
+.cl-entry:last-child .cl-rail {
+  bottom: 0;
+  mask-image: linear-gradient(#000 30%, transparent);
+}
+
+/* A soft coral light behind the newest release. */
+.is-latest::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: calc(var(--rail-x) - 14rem);
+  top: calc(var(--node-y) - 14rem);
+  width: 28rem;
+  height: 28rem;
+  background: radial-gradient(closest-side, rgb(217 119 87 / 0.1), transparent);
+  pointer-events: none;
+}
+
+/* The notes' bullets: small coral LEDs, lit on the newest release. */
+.cl-item {
+  position: relative;
+  padding-left: 1.25rem;
+}
+
+.cl-item::before {
+  content: "";
+  position: absolute;
+  left: 0.125rem;
+  top: calc(0.875rem - 2.5px);
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: var(--color-brand);
+  opacity: 0.5;
+}
+
+.is-latest .cl-item::before {
+  opacity: 0.95;
+  box-shadow: 0 0 6px rgb(217 119 87 / 0.6);
+}
+
+.cl-badge-led {
+  width: 5px;
+  height: 5px;
+  border-radius: 1.5px;
+  background: var(--color-brand-content);
+  box-shadow: 0 0 6px var(--color-brand);
+}
+
+/* The closing line sits in the notes' column. */
+.cl-end {
+  padding-left: 2.25rem;
+}
+
+@media (min-width: 48rem) {
+  .cl-end {
+    padding-left: calc(10rem + 3.5rem);
+  }
+}

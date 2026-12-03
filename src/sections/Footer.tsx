@@ -12,6 +12,7 @@ const COLUMNS: { title: string; links: Link[] }[] = [
     title: "Clawd Island",
     links: [
       { label: "Download", href: DOWNLOAD_URL },
+      { label: "What’s new", href: "/changelog/" },
       { label: "Buy a license", href: BUY_URL, external: true },
       { label: "Find your license key", href: PORTAL_URL, external: true },
       { label: "Report a problem", href: ISSUES_URL, external: true },

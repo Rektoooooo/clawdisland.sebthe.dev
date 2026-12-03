@@ -1,16 +1,47 @@
-import { defineConfig } from "vite";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
+import { parseFeed } from "./src/changelog/feed";
+import { renderChangelog } from "./src/changelog/render";
 
-/** The home page and the legal pages, each its own HTML file so GitHub Pages serves /terms/ and the rest. */
-const LEGAL = ["terms", "privacy", "refunds", "contact"];
+/** The home page and the other pages, each its own HTML file so GitHub Pages serves /terms/ and the rest. */
+const PAGES = ["terms", "privacy", "refunds", "contact", "changelog"];
+
+/** The update feed: every release's notes, as the app's update window shows them. */
+const FEED = fileURLToPath(new URL("public/appcast.xml", import.meta.url));
+
+/**
+ * /changelog/ as static HTML: each build reads the feed and writes the timeline into changelog/index.html.
+ * A release pushes a new feed, so the push that ships an update also rebuilds the changelog. It never fails
+ * the build: that push has to deploy the feed whatever the notes look like.
+ */
+function changelog(): Plugin {
+  return {
+    name: "changelog",
+    transformIndexHtml: {
+      order: "pre",
+      handler(html) {
+        if (!html.includes("<!--changelog-->")) return html;
+        const page = renderChangelog(parseFeed(readFileSync(FEED, "utf8")));
+        return html.replace("<!--changelog-->", () => page);
+      },
+    },
+    // While developing, a changed feed reloads the page.
+    configureServer(server) {
+      server.watcher.add(FEED);
+      server.watcher.on("change", (file) => file === FEED && server.ws.send({ type: "full-reload" }));
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), changelog()],
   build: {
     rolldownOptions: {
       // Vite resolves these from the project root.
-      input: { main: "index.html", ...Object.fromEntries(LEGAL.map((p) => [p, `${p}/index.html`])) },
+      input: { main: "index.html", ...Object.fromEntries(PAGES.map((p) => [p, `${p}/index.html`])) },
     },
   },
 });
