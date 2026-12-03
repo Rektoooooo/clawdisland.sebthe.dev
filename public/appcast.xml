@@ -3,6 +3,24 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.2</title>
+      <pubDate>Thu, 03 Dec 2026 16:36:16 +0000</pubDate>
+      <sparkle:version>93</sparkle:version>
+      <sparkle:shortVersionString>1.0.2</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.2: New session or here, from the island</h2>
+<p>When Claude in the Claude app asks whether to start a task in its own session, you can answer from the island.</p>
+<ul>
+<li><b>Start this in its own session?</b> The island rings, pops out and shows the task with Claude's two buttons, <b>New session</b> and <b>Do it here</b>. A click presses the same button in Claude.</li>
+<li><b>Whatever Claude shows:</b> if another chat is open in Claude, the island opens the right session first.</li>
+<li><b>Answered anywhere:</b> answer in Claude, or type a message instead, and the island clears the card.</li>
+<li><b>Your call:</b> it follows Settings › Notifications › Next-step choices, and like those it needs Accessibility.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.2/ClawdIsland-1.0.2.zip" sparkle:edSignature="D6F7alSv4cVqEMVvu/2NfbI5kEhZhvS6HOnikiihAvN12Ee5XlbkL5v6PQuvgYYRveXiPiBJb2d4jxqobWeRDw==" length="4225095" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.1</title>
       <pubDate>Thu, 03 Dec 2026 14:55:53 +0000</pubDate>
       <sparkle:version>91</sparkle:version>
