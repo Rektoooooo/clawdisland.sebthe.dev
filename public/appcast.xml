@@ -3,6 +3,25 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.1</title>
+      <pubDate>Thu, 03 Dec 2026 14:55:53 +0000</pubDate>
+      <sparkle:version>91</sparkle:version>
+      <sparkle:shortVersionString>1.0.1</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.1: Places</h2>
+<p>Sounds at home, quiet at the office. The island now follows the network you're on.</p>
+<ul>
+<li><b>Places:</b> name the networks you use, like home, the office or a café, in Settings › Places. An office's Wi-Fi and its dock's Ethernet can be one place.</li>
+<li><b>Sounds per place:</b> as usual, off, or only through headphones and AirPods, never the Mac's speakers.</li>
+<li><b>Pop-outs per place:</b> turn them off and requests wait in the pill and the bell instead of popping out, like a quiet scene.</li>
+<li><b>The island's speaker</b> shows when a place mutes it, and says why.</li>
+<li><b>Private:</b> a network is recognised by a one-way fingerprint kept on your Mac. No location access, nothing sent anywhere. Anywhere else, your usual settings apply.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.1/ClawdIsland-1.0.1.zip" sparkle:edSignature="dV6sQISmCCp5s17IM8jQuAZ8UuetYiwfd3xMbep5f6WguCj0SzbO5fYTzmDcBaYeZskw5SZTPp0Oq0bD2hv5Dw==" length="4204425" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.0</title>
       <pubDate>Wed, 02 Dec 2026 23:49:47 +0000</pubDate>
       <sparkle:version>86</sparkle:version>
