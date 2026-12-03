@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { parseFeed } from "./src/changelog/feed";
+import { parseFeed, type Release } from "./src/changelog/feed";
 import { renderChangelog } from "./src/changelog/render";
 
 /** The home page and the other pages, each its own HTML file so GitHub Pages serves /terms/ and the rest. */
@@ -24,7 +24,13 @@ function changelog(): Plugin {
       order: "pre",
       handler(html) {
         if (!html.includes("<!--changelog-->")) return html;
-        const page = renderChangelog(parseFeed(readFileSync(FEED, "utf8")));
+        let releases: Release[] = [];
+        try {
+          releases = parseFeed(readFileSync(FEED, "utf8"));
+        } catch (error) {
+          console.warn(`changelog: couldn't read ${FEED}, so the page lists no releases.`, error);
+        }
+        const page = renderChangelog(releases);
         return html.replace("<!--changelog-->", () => page);
       },
     },
