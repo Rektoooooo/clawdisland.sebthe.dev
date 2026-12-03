@@ -27,7 +27,18 @@
       <sparkle:version>86</sparkle:version>
       <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
       <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-      <description><![CDATA[]]></description>
+      <description><![CDATA[<h2>Clawd Island 1.0</h2>
+<p>Claude Code, right by your Mac's camera. The first release.</p>
+<ul>
+<li><b>Every session at a glance:</b> what each Claude Code session is doing, shown by Clawd around the camera, in Terminal, iTerm2, Ghostty, Warp, tmux, VS Code, Cursor and the Claude app.</li>
+<li><b>Answer from the island:</b> permissions, questions, plans and next steps, without switching windows. Reply to a finished session, or jump to its exact tab, pane or editor.</li>
+<li><b>Usage limits:</b> 5h, weekly and per model, read from Claude Code itself, with a warning when your pace would run a window out before it resets.</li>
+<li><b>StayAwake:</b> keeps your Mac awake while Claude works, even with the lid closed.</li>
+<li><b>macOS 27's camera pill:</b> the island makes room for AirDrop, AirPods, timers, calls and more.</li>
+</ul>
+<p>macOS 14 or later on Apple silicon. Free for 3 days, then a one-time license. Updates arrive inside the app.</p>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
       <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.0/ClawdIsland-1.0.0.zip" sparkle:edSignature="RCWAEGw9WZ6WmFyoUnPNgbt0JiYmzBOM4V2tpTCR7ExrfdffG1VB+4H8Pj4/JY+RUSxrca6vrlMqr5BJpZMfBQ==" length="4120177" type="application/octet-stream"/>
     </item>
   </channel>
