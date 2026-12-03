@@ -13,7 +13,7 @@ export const isPending = (f: Fact): f is Pending => typeof f !== "string";
 
 export const LEGAL = {
   /** Shown at the top of each page. Change it whenever a page's text changes. */
-  updated: "2 December 2026",
+  updated: "3 December 2026",
   year: "2026",
   /** Who makes and licenses the app (Polar is the legal seller of each purchase). */
   seller: "IC SERVIS s.r.o." as Fact,

@@ -6,8 +6,8 @@ import { B, Code, List, Out, Part } from "./kit";
 
 /*
  * The legal pages. Every fact about the app comes from its README's Privacy section and its source
- * (Product.swift, License.swift, Updates.swift, ClaudeAppUI.swift, PromptDelivery.swift) and from the
- * Polar products (checked 2026-12-02). Facts only the seller can give are `LEGAL` entries.
+ * (Product.swift, License.swift, Updates.swift, ClaudeAppUI.swift, PromptDelivery.swift, Places.swift) and
+ * from the Polar products (checked 2026-12-02). Facts only the seller can give are `LEGAL` entries.
  */
 
 const GITHUB_PRIVACY = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
@@ -158,6 +158,13 @@ function Privacy() {
             appear as an audio device.
           </li>
           <li>
+            <B>Places.</B> To recognise the networks you name in Settings › Places, Clawd Island reads how the network
+            you're on is set up (its router, subnet, DHCP server, DNS servers and local domain), as macOS's network
+            settings report them. It keeps only a one-way, salted fingerprint of that, in its settings on your Mac, and
+            uses it only to apply your Places. The details themselves are never stored or sent, and no location access
+            is needed.
+          </li>
+          <li>
             <B>StayAwake.</B> It's optional. Setting it up takes one macOS administrator prompt: you type your password
             into the system's own dialog, and Clawd Island never sees it.
           </li>
@@ -181,10 +188,11 @@ function Privacy() {
       </Part>
       <Part title="Your choices">
         <p>
-          What the app keeps is in the files above, on your Mac; deleting <Code>~/Library/{SUPPORT}</Code> removes it.
-          For what we hold about you (your order and your emails), you can ask for a copy, a correction or deletion,
-          except what the law makes us keep, like invoices. Write to <Email value={LEGAL.email} />. In the EU or UK you
-          can also complain to your data protection authority.
+          What the app keeps stays on your Mac: deleting <Code>~/Library/{SUPPORT}</Code> removes the files above, and
+          removing a place in Settings › Places removes its fingerprint. For what we hold about you (your order and your
+          emails), you can ask for a copy, a correction or deletion, except what the law makes us keep, like invoices.
+          Write to <Email value={LEGAL.email} />. In the EU or UK you can also complain to your data protection
+          authority.
         </p>
         <p>If this policy changes, we'll post the new version here with a new date.</p>
       </Part>
