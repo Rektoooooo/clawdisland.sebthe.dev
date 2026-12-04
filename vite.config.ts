@@ -42,7 +42,21 @@ function changelog(): Plugin {
   };
 }
 
+/**
+ * The newest version in the feed, for the Download button's link (src/lib/product.ts). "" when the feed can't be
+ * read: the button then links the newest release's fixed-name DMG, and the build still succeeds.
+ */
+function latestVersion(): string {
+  try {
+    return parseFeed(readFileSync(FEED, "utf8"))[0]?.version ?? "";
+  } catch (error) {
+    console.warn(`download: couldn't read ${FEED}, so the button links the fixed-name DMG.`, error);
+    return "";
+  }
+}
+
 export default defineConfig({
+  define: { __LATEST_VERSION__: JSON.stringify(latestVersion()) },
   plugins: [react(), tailwindcss(), changelog()],
   build: {
     rolldownOptions: {

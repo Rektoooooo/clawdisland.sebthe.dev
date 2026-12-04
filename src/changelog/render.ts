@@ -1,5 +1,5 @@
 import { buttonSizes, downloadTone, pill } from "../components/buttonStyles";
-import { DOWNLOAD_URL, ISSUES_URL, MACOS_LINE, TRIAL_LINE } from "../lib/product";
+import { downloadUrl, ISSUES_URL, MACOS_LINE, TRIAL_LINE } from "../lib/product";
 import type { Block, Inline, Release } from "./feed";
 
 /*
@@ -66,7 +66,7 @@ function entry(r: Release, latest: boolean): string {
     : "";
   const download = latest
     ? `<div class="mt-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:gap-5">` +
-      `<a href="${esc(DOWNLOAD_URL)}" class="${pill} ${downloadTone} ${buttonSizes.md}">Download for Mac</a>` +
+      `<a href="${esc(downloadUrl(r.version))}" class="${pill} ${downloadTone} ${buttonSizes.md}">Download for Mac</a>` +
       `<div class="text-sm leading-6"><p class="text-ink/75">${esc(TRIAL_LINE)}</p><p class="text-muted-foreground">${esc(MACOS_LINE)}</p></div>` +
       `</div>`
     : "";
