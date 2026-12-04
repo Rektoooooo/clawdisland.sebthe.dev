@@ -29,18 +29,25 @@ const COLUMNS: { title: string; links: Link[] }[] = [
   },
 ];
 
-/** `home` is where the logo goes: the top of the home page, or the home page from a legal page. */
+/**
+ * `home` is where the logo goes: the top of the home page, or the home page from a legal page.
+ * From 1024px the fine print sits under the logo, level with the last link, so it adds no row of its own;
+ * narrower, that column is too thin for it, and it goes under the links.
+ */
 export function Footer({ home = "#top" }: { home?: string }) {
   return (
     <footer>
       <Container className="py-12 md:py-16">
-        <div className="flex flex-col gap-10 md:flex-row md:items-start md:justify-between">
+        <div className="grid items-start gap-10 md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-16 lg:grid-rows-[auto_1fr]">
           <Logo
             href={home}
             label={home === "#top" ? "Clawd Island, back to the top" : "Clawd Island home"}
             className="w-fit"
           />
-          <nav aria-label="Footer" className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 md:gap-x-16">
+          <nav
+            aria-label="Footer"
+            className="grid grid-cols-2 gap-x-10 gap-y-8 sm:grid-cols-3 md:gap-x-16 lg:row-span-2"
+          >
             {COLUMNS.map((col) => (
               <div key={col.title}>
                 <h2 className="text-xs font-medium tracking-[0.04em] text-muted-foreground uppercase">{col.title}</h2>
@@ -60,15 +67,15 @@ export function Footer({ home = "#top" }: { home?: string }) {
               </div>
             ))}
           </nav>
-        </div>
-        <div className="mt-12 max-w-3xl space-y-2 text-xs leading-5 text-muted-foreground/80">
-          <p>
-            Clawd Island is an independent app. It isn't affiliated with or endorsed by Anthropic. Claude and Claude
-            Code are trademarks of Anthropic, PBC.
-          </p>
-          <p>
-            © {LEGAL.year} <Fact value={LEGAL.seller} />
-          </p>
+          <div className="max-w-3xl space-y-2 text-xs leading-5 text-muted-foreground/80 md:col-span-2 lg:col-span-1 lg:max-w-md lg:self-end">
+            <p>
+              Clawd Island is an independent app. It isn't affiliated with or endorsed by Anthropic. Claude and Claude
+              Code are trademarks of Anthropic, PBC.
+            </p>
+            <p>
+              © {LEGAL.year} <Fact value={LEGAL.seller} />
+            </p>
+          </div>
         </div>
       </Container>
     </footer>
