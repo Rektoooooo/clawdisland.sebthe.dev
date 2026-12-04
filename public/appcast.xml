@@ -3,6 +3,25 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.3</title>
+      <pubDate>Fri, 04 Dec 2026 11:02:54 +0000</pubDate>
+      <sparkle:version>122</sparkle:version>
+      <sparkle:shortVersionString>1.0.3</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.3: Lighter, and on every Mac</h2>
+<p>The island now uses about half the CPU, shows up on a MacBook set to the left of another display, and fixes a long list of smaller things.</p>
+<ul>
+<li><b>Half the CPU:</b> Clawd and his glyphs redraw only when their picture changes, and hold still while nobody can see the island: the screen locked, the display asleep, a fullscreen app. With Reduce Motion on, each mood shows as one still frame.</li>
+<li><b>Fewer usage checks:</b> your limits are read when you've used Claude, when you open the island, or every 30 minutes, instead of every 3 minutes around the clock.</li>
+<li><b>A MacBook left of another display:</b> the island could land off-screen there and never appear. It now sits at the camera, where it belongs.</li>
+<li><b>Settings › Debug:</b> <b>Export Logs…</b> saves the island's logs in one zip to attach to a report. The placement log is on by default, and no log records what's in your sessions.</li>
+<li><b>Fixes:</b> a pop-up no longer wipes a reply you're typing; the island no longer stays open with the pointer at its edge; next-step questions get a Dismiss, show while background work keeps running and clear when answered in Claude; keep awake survives a relaunch; license seats free up after an offline Remove; a quiet session no longer holds back an update; and more.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.3/ClawdIsland-1.0.3.zip" sparkle:edSignature="abM1HvOUuS9usWc+/GMbgGHiQTkU8fiIH8W7/GGj3PwHbrgtTiFXFCYgw4mQB2PqkZKdpFXbPW0zyGFOCHwoCQ==" length="4337735" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.2</title>
       <pubDate>Thu, 03 Dec 2026 16:36:16 +0000</pubDate>
       <sparkle:version>93</sparkle:version>
