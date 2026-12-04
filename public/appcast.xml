@@ -3,6 +3,23 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.4</title>
+      <pubDate>Fri, 04 Dec 2026 13:51:32 +0000</pubDate>
+      <sparkle:version>124</sparkle:version>
+      <sparkle:shortVersionString>1.0.4</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.4: Says when Claude Code can't reach it</h2>
+<p>If Claude Code is running but the island stays empty, the island now tells you why, and it can install Claude Code's hooks with one click.</p>
+<ul>
+<li><b>A warning when hooks don't arrive:</b> when a Claude Code session answers prompts but none of its hooks reach the island, the island says so. If something on your Mac blocks them, such as a company setup or a security tool, it names the reason it got. Dismiss hides the warning until the island restarts.</li>
+<li><b>Install Claude Code Hooks:</b> if the hooks aren't installed, the empty island shows a button that installs them. Sessions then show up from their next prompt.</li>
+<li><b>Better reports:</b> <b>Export Logs…</b> in Settings › Debug now also says how many hook events arrived and when the last one came, so a report shows right away whether the hooks get through. It never includes what's in your sessions.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.4/ClawdIsland-1.0.4.zip" sparkle:edSignature="3bZNwPpbsenyPU9UFXkkAFR1gWFZhZALfxzYxZvC9C7IAa+pgB0A/hq+3o0Vk1sku2jRH1vO86T179HLDjfiAA==" length="4376289" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.3</title>
       <pubDate>Fri, 04 Dec 2026 11:02:54 +0000</pubDate>
       <sparkle:version>122</sparkle:version>
