@@ -3,6 +3,26 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.5</title>
+      <pubDate>Sat, 05 Dec 2026 13:08:55 +0000</pubDate>
+      <sparkle:version>128</sparkle:version>
+      <sparkle:shortVersionString>1.0.5</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.5: A mood for every alert</h2>
+<p>Clawd has seven new moods, so each alert in the island looks like itself. Before, several of them borrowed another mood, and a refilled usage window looked just like a finished turn.</p>
+<ul>
+<li><b>Refilled:</b> when your 5-hour or weekly usage resets, Clawd throws his arms up while a battery charges.</li>
+<li><b>Usage warning:</b> when you cross your warning line, or are on pace to run out, he eyes a pulsing warning sign. Used up still shows the slumped Clawd and the hourglass.</li>
+<li><b>Context full:</b> a stuffed Clawd beside a jar spilling over.</li>
+<li><b>Paste:</b> when your reply is on the clipboard, he presses Command and V next to a copy sign.</li>
+<li><b>Battery low and Too hot:</b> StayAwake's alerts now have their own moods. With a low battery he droops and his lights flicker; when your Mac is too hot he melts and fans himself next to a flame.</li>
+<li><b>Billing:</b> when a session stops over a billing or account problem, he shakes his head at a declined card.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.5/ClawdIsland-1.0.5.zip" sparkle:edSignature="hdAwGG+WzQS8vMrIMfGawppQq5TTUZDMDtNhdwRPWHhFTf8M3cjt8Gy9a6obSUz9RHtmgaCjYDvCC9nfIfEMAQ==" length="4383306" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.4</title>
       <pubDate>Fri, 04 Dec 2026 13:51:32 +0000</pubDate>
       <sparkle:version>124</sparkle:version>
