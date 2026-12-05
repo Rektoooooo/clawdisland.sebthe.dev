@@ -1,6 +1,6 @@
 import { Archive, TriangleAlert } from "lucide-react";
 import type { ReactNode, Ref } from "react";
-import { Clawd, Glyph, LedGrid, SleepZ, type MoodId } from "../../components/led";
+import { Clawd, Glyph, LedGrid, MOOD_BY_ID, SleepZ, type MoodId } from "../../components/led";
 import { IDLE_HALF, PILL, RIGHT_START, ROW, STATUS_MIN, compactLeft, type Compact } from "./metrics";
 
 /**
@@ -129,7 +129,8 @@ function BellChip({ count }: { count: number }) {
  * The compact island's contents, as two wings that slide out of the camera (Island.tsx moves them). The
  * origin is the island box's left edge, the camera sits at `cx`. Left wing (IslandRootView's CompactLeft):
  * Clawd, his glyph and the status, 8pt apart, starting 14pt inside the shape; the status is at least as
- * wide as "Compacting". Right wing: bell capsule and "N sessions", starting 10pt past the clear zone.
+ * wide as "Compacting". Right wing: bell capsule and "N sessions", starting 10pt past the clear zone. An
+ * alert (`detail`) writes its title in the mood's colour and puts its detail in the right wing instead.
  */
 export function CompactBody({
   cx,
@@ -138,7 +139,8 @@ export function CompactBody({
   bell,
   sessions,
   bootAt,
-  clean = false,
+  clean: cleanStyle = false,
+  detail,
   leftRef,
   rightRef,
 }: Partial<Compact> &
@@ -148,14 +150,16 @@ export function CompactBody({
     leftRef?: Ref<HTMLDivElement>;
     rightRef?: Ref<HTMLDivElement>;
   }) {
-  const b = bell ?? 0;
-  const n = sessions ?? 0;
+  const alert = detail !== undefined;
+  const clean = cleanStyle && !alert;
+  const b = alert ? 0 : (bell ?? 0);
+  const n = alert ? 0 : (sessions ?? 0);
   return (
     <>
       <div
         ref={leftRef}
         className="absolute flex items-center gap-2 will-change-transform"
-        style={{ left: cx - compactLeft(mood, clean) + 13.75, top: -1, height: ROW.h }}
+        style={{ left: cx - compactLeft(mood, text, clean) + 13.75, top: -1, height: ROW.h }}
       >
         <Clawd mood={mood} pixel={2.3} bootAt={bootAt} />
         {!clean && (
@@ -163,7 +167,7 @@ export function CompactBody({
             <Glyph mood={mood} pixel={2.2} />
             <span
               className="overflow-visible text-[11.5px] leading-none font-semibold whitespace-nowrap"
-              style={{ minWidth: STATUS_MIN, color: T.textPrimary }}
+              style={{ minWidth: STATUS_MIN, color: alert ? MOOD_BY_ID[mood].color : T.textPrimary }}
             >
               <span key={text} className="island-push">
                 {text}
@@ -177,6 +181,13 @@ export function CompactBody({
         className="absolute flex items-center gap-2 will-change-transform"
         style={{ left: cx + RIGHT_START - 1, top: -1, height: ROW.h }}
       >
+        {alert && (
+          <span className="text-[11.5px] leading-none font-medium whitespace-nowrap" style={{ color: T.textSecondary }}>
+            <span key={detail} className="island-push">
+              {detail}
+            </span>
+          </span>
+        )}
         {b > 0 && <BellChip key="bell" count={b} />}
         {n > 0 && (
           <span className="text-[11.5px] leading-none whitespace-nowrap" style={{ color: T.textSecondary }}>

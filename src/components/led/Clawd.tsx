@@ -1,6 +1,6 @@
 import { LedGrid } from "./LedGrid";
 import { useLedTime } from "./clock";
-import { MOOD_BY_ID, SLEEP_Z, booting, clawdPose, glyphLevels, type MoodId } from "./mascot";
+import { MOOD_BY_ID, SLEEP_Z, STILL_GLYPH, STILL_POSE, booting, clawdPose, glyphLevels, type MoodId } from "./mascot";
 
 /**
  * Clawd, animated per mood: a 7×4 LED sprite. `pixel` is the size of one LED in CSS px. Motion is
@@ -24,7 +24,7 @@ export function Clawd({
   bootAt?: number;
   className?: string;
 }) {
-  const [ref, now] = useLedTime<HTMLSpanElement>();
+  const [ref, now] = useLedTime<HTMLSpanElement>(STILL_POSE[mood]);
   const time = t ?? now;
   const p = clawdPose(mood, time);
   const levels = bootAt === undefined ? p.levels : booting(p.levels, time - bootAt);
@@ -62,7 +62,7 @@ export function Glyph({
   t?: number;
   className?: string;
 }) {
-  const [ref, now] = useLedTime<HTMLSpanElement>();
+  const [ref, now] = useLedTime<HTMLSpanElement>(STILL_GLYPH[mood]);
   const levels = glyphLevels(mood, t ?? now);
   if (!levels) return null;
   return (

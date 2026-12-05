@@ -7,14 +7,20 @@ import { Island } from "../illustrations/island/Island";
 import { shapeOf, type IslandState } from "../illustrations/island/metrics";
 import { useOnScreen, usePrefersReducedMotion } from "../lib/motion";
 
-/** The moods, grouped by what their colour means. */
-const GROUPS: { label: string; color: string; ids: MoodId[] }[] = [
+/**
+ * The moods, grouped by what their colour means. Usage and the pill's alerts have a colour each, so
+ * those groups show every one of them.
+ */
+const GROUPS: { label: string; color?: string; ids: MoodId[] }[] = [
   { label: "Working", color: "#0a84ff", ids: ["thinking", "working", "writing", "searching", "compacting"] },
   // After the turn: subagents or background tasks still going (the pill's own Clawd changes colour).
   { label: "Carrying on", color: "#64d2ff", ids: ["agents", "background"] },
   { label: "Needs you", color: "#ff9f0a", ids: ["waiting", "asking", "planning", "signIn"] },
   { label: "Done", color: "#30d158", ids: ["done"] },
-  { label: "Trouble", color: "#ff453a", ids: ["limit", "error"] },
+  // The 5-hour and weekly windows: nearly used up, used up, refilled.
+  { label: "Usage", ids: ["usageWarning", "limit", "refill"] },
+  { label: "Trouble", color: "#ff453a", ids: ["error", "billing"] },
+  { label: "Alerts", ids: ["contextFull", "paste", "lowBattery", "hot"] },
   { label: "Resting", color: "#9a9aa0", ids: ["sleeping", "idle"] },
 ];
 const ORDER = GROUPS.flatMap((g) => g.ids);
@@ -22,7 +28,8 @@ const ORDER = GROUPS.flatMap((g) => g.ids);
 /**
  * What the compact island says for each mood: IslandRootView's `compactStatus` (Models.swift) words, and
  * the bell and session count the app shows (a waiting session rings and still counts as running; a
- * finished one only rings; a failed one shows neither).
+ * finished one only rings; a failed one shows neither). An alert shows its own title and detail, as the
+ * app writes them (UsageAlerts.swift, AwakeEngine.swift's AwakeAlerts, IslandController.swift).
  */
 const compact = (mood: MoodId, text: string, bell: number, sessions: number): IslandState => ({
   kind: "compact",
@@ -30,6 +37,14 @@ const compact = (mood: MoodId, text: string, bell: number, sessions: number): Is
   text,
   bell,
   sessions,
+});
+const alert = (mood: MoodId, title: string, detail: string): IslandState => ({
+  kind: "compact",
+  mood,
+  text: title,
+  bell: 0,
+  sessions: 0,
+  detail,
 });
 const STATE: Record<MoodId, IslandState> = {
   sleeping: { kind: "idle" },
@@ -44,13 +59,20 @@ const STATE: Record<MoodId, IslandState> = {
   signIn: compact("signIn", "Sign in", 0, 0),
   done: compact("done", "Done", 1, 0),
   limit: compact("limit", "Limit", 0, 0),
+  usageWarning: alert("usageWarning", "5h at 80%", "resets in 1h20m"),
+  refill: alert("refill", "5h refilled", "back to 0%"),
   error: compact("error", "Error", 0, 0),
+  billing: compact("billing", "Billing", 0, 0),
   searching: compact("searching", "Searching", 0, 1),
   compacting: compact("compacting", "Compacting", 0, 1),
   // The turn has ended and only its subagents work: the pill's own Clawd turns light blue.
   agents: compact("agents", "2 agents", 0, 1),
   // ...or only its background shells and monitors: indigo.
   background: compact("background", "2 tasks", 0, 1),
+  contextFull: alert("contextFull", "Context full", "shop · add dark mode"),
+  paste: alert("paste", "Copied your reply", "press ⌘V, then ↩"),
+  lowBattery: alert("lowBattery", "Battery low", "12% · sleeping now"),
+  hot: alert("hot", "Mac too hot", "CPU 96° · sleeping"),
 };
 
 /** `detail` reads "when · what Clawd does". */
@@ -155,7 +177,8 @@ export function Clawd() {
     rows.current[next]?.focus();
   };
 
-  const S = Math.min(1.6, Math.max(0.7, (panelW - 40) / WIDEST));
+  // The widest alert ("Copied your reply") still fits a 320px phone's panel at 0.6.
+  const S = Math.min(1.6, Math.max(0.6, (panelW - 40) / WIDEST));
   const state = reduced ? STATE.thinking : STATE[id];
 
   return (
@@ -229,7 +252,11 @@ export function Clawd() {
                 {GROUPS.map((g) => (
                   <div key={g.label} className="mb-4 break-inside-avoid last:mb-0 md:mb-5">
                     <p className="mb-1 flex items-center gap-2 px-2.5 text-[11.5px] font-medium tracking-wide text-muted-foreground uppercase">
-                      <span className="size-1.5 rounded-full" style={{ background: g.color }} />
+                      <span className="flex gap-1">
+                        {(g.color ? [g.color] : [...new Set(g.ids.map((mid) => MOOD_BY_ID[mid].color))]).map((c) => (
+                          <span key={c} className="size-1.5 rounded-full" style={{ background: c }} />
+                        ))}
+                      </span>
                       {g.label}
                     </p>
                     <div className="flex flex-wrap gap-1 md:flex-col md:gap-0.5">

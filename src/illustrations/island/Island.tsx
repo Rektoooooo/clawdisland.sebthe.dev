@@ -421,6 +421,7 @@ export function Island({
             sessions={c.sessions}
             bootAt={bootAt}
             clean={c.clean}
+            detail={c.detail}
             leftRef={wingLRef}
             rightRef={wingRRef}
           />

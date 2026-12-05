@@ -14,6 +14,28 @@ export const CLEAR = 39.5;
 export const CLEAR_HALF = 37.5;
 /** Width of the status text at least: "Compacting" in 11.5pt semibold. */
 export const STATUS_MIN = 69.1;
+
+/** The island's font (index.css `--font-system`), for measuring its text. */
+const FONT = `-apple-system, "SF Pro Text", system-ui, "Helvetica Neue", sans-serif`;
+const widths = new Map<string, number>();
+let ctx: CanvasRenderingContext2D | null | undefined;
+/** The width of a line of island text in 11.5pt, in points (an estimate where there is no canvas). */
+export function textWidth(text: string, weight: 500 | 600) {
+  const key = `${weight} ${text}`;
+  let w = widths.get(key);
+  if (w === undefined) {
+    if (ctx === undefined)
+      ctx = typeof document === "undefined" ? null : document.createElement("canvas").getContext("2d");
+    if (ctx) {
+      ctx.font = `${weight} 11.5px ${FONT}`;
+      w = ctx.measureText(text).width;
+    } else w = text.length * 6.4;
+    widths.set(key, w);
+  }
+  return w;
+}
+/** The status is as wide as "Compacting" at least, so the island keeps its width; a longer one grows it. */
+export const statusWidth = (text: string) => Math.max(STATUS_MIN, textWidth(text, 600));
 /** Columns of each mood's LED glyph (2.2pt each): the left wing hugs its width. */
 const GLYPH_COLS: Partial<Record<MoodId, number>> = {
   thinking: 5,
@@ -24,19 +46,27 @@ const GLYPH_COLS: Partial<Record<MoodId, number>> = {
   planning: 4,
   done: 5,
   limit: 3,
+  usageWarning: 5,
+  refill: 6,
   error: 1,
   signIn: 3,
+  billing: 6,
   agents: 5,
   compacting: 5,
   searching: 5,
   background: 5,
+  contextFull: 6,
+  paste: 5,
+  lowBattery: 6,
+  hot: 5,
 };
 export const glyphWidth = (mood: MoodId) => (GLYPH_COLS[mood] ?? 0) * 2.2;
 /** Clawd (7 × 2.3), the glyph and the status, 8pt apart; the Clean pill is Clawd alone. */
-export const compactLeftContent = (mood: MoodId, clean = false) =>
-  clean ? 7 * 2.3 : 7 * 2.3 + 8 + glyphWidth(mood) + 8 + STATUS_MIN;
+export const compactLeftContent = (mood: MoodId, text: string, clean = false) =>
+  clean ? 7 * 2.3 : 7 * 2.3 + 8 + glyphWidth(mood) + 8 + statusWidth(text);
 /** Left half of a compact island, from the camera's centre. */
-export const compactLeft = (mood: MoodId, clean = false) => CLEAR_HALF + 24 + compactLeftContent(mood, clean);
+export const compactLeft = (mood: MoodId, text: string, clean = false) =>
+  CLEAR_HALF + 24 + compactLeftContent(mood, text, clean);
 
 /**
  * While macOS shows a live activity (the mic in a call, a recording) its camera pill grows and draws
@@ -68,8 +98,12 @@ export const SWITCHER_H = 234.5;
 /** The tallest popup: the island's box is this high. */
 export const MAX_H = PLAN_H;
 
-/** `clean` is the Clean pill style (Settings › Display › Pill): just Clawd and a bare session count. */
-export type Compact = { mood: MoodId; text: string; bell: number; sessions: number; clean?: boolean };
+/**
+ * `clean` is the Clean pill style (Settings › Display › Pill): just Clawd and a bare session count.
+ * `detail` makes it an alert (a usage refill, Context full, StayAwake's battery…): `text` is its title, in
+ * the mood's colour, and the detail takes the bell's and the count's place. An alert is never Clean.
+ */
+export type Compact = { mood: MoodId; text: string; bell: number; sessions: number; clean?: boolean; detail?: string };
 
 /** `hidden` is the camera alone, before the island has popped out (launch). */
 export type IslandState =
@@ -90,8 +124,9 @@ const SESSIONS_W = (n: number) => (n === 1 ? 51 : 57.5);
 /** Clean: only the number, in 11.5pt bold. */
 const SESSIONS_CLEAN_W = 7;
 
-/** Right half of a compact island: the bell chip and the session count, 14pt of padding after them. */
-export function compactRight(s: Pick<Compact, "bell" | "sessions" | "clean">) {
+/** Right half of a compact island: the bell chip and the session count (or an alert's detail), 14pt of padding after them. */
+export function compactRight(s: Pick<Compact, "bell" | "sessions" | "clean" | "detail">) {
+  if (s.detail !== undefined) return RIGHT_START + textWidth(s.detail, 500) + 14;
   const sessions = s.clean ? SESSIONS_CLEAN_W : SESSIONS_W(s.sessions);
   const parts = [s.bell > 0 ? CHIP_W(s.bell) : 0, s.sessions > 0 ? sessions : 0].filter(Boolean);
   const content = parts.reduce((a, b) => a + b, 0) + (parts.length - 1 > 0 ? 8 : 0);
@@ -113,7 +148,14 @@ export function shapeOf(s: IslandState, expandedW: number, live = false): Rect {
         : { l: IDLE_HALF, r: IDLE_HALF, top, h: row.h, radius: row.h / 2 };
     case "compact": {
       const out = live ? LIVE.shift : 0;
-      return { l: compactLeft(s.mood, s.clean) + out, r: compactRight(s) + out, top, h: row.h, radius: row.h / 2 };
+      const clean = s.clean && s.detail === undefined;
+      return {
+        l: compactLeft(s.mood, s.text, clean) + out,
+        r: compactRight(s) + out,
+        top,
+        h: row.h,
+        radius: row.h / 2,
+      };
     }
     case "permission":
       return popup(PERMISSION_H);

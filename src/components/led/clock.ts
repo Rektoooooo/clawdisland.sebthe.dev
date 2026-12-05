@@ -36,16 +36,19 @@ export const LedClock = createContext<{ frozenAt?: number; paused?: boolean }>({
 /** The LED clock's "now", for a timeline that wants to start something (Clawd's boot) at this moment. */
 export const ledNow = () => performance.now() / 1000;
 
-/** Seconds on the shared clock; `ref` goes on the element so the loop only runs while it is visible. */
-export function useLedTime<T extends Element>(): [RefObject<T | null>, number] {
+/**
+ * Seconds on the shared clock; `ref` goes on the element so the loop only runs while it is visible.
+ * `still` is the moment drawn for reduced motion (a mood with its own still frame passes it).
+ */
+export function useLedTime<T extends Element>(still = STILL_T): [RefObject<T | null>, number] {
   const { frozenAt, paused } = useContext(LedClock);
   const reduced = usePrefersReducedMotion();
   const [ref, on] = useOnScreen<T>("120px");
   const [t, setT] = useState(() => performance.now() / 1000);
-  const still = frozenAt !== undefined || reduced;
+  const stopped = frozenAt !== undefined || reduced;
   useEffect(() => {
-    if (still || paused || !on) return;
+    if (stopped || paused || !on) return;
     return subscribe(setT);
-  }, [still, paused, on]);
-  return [ref, frozenAt ?? (reduced ? STILL_T : t)];
+  }, [stopped, paused, on]);
+  return [ref, frozenAt ?? (reduced ? still : t)];
 }
