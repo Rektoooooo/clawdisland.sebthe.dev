@@ -3,6 +3,22 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.6</title>
+      <pubDate>Sat, 05 Dec 2026 15:17:24 +0000</pubDate>
+      <sparkle:version>131</sparkle:version>
+      <sparkle:shortVersionString>1.0.6</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.6: Remove finishes, and a tidier usage forecast</h2>
+<p>Removing Clawd Island from Settings now runs to the end, and the usage forecast no longer stacks its times on top of each other.</p>
+<ul>
+<li><b>Remove Clawd Island finishes:</b> it could stop at "Quitting…" with every button greyed out, because macOS won't quit an app while one of its windows shows a sheet, and that window was the Remove sheet itself. It now quits, then clears the island's own files and preferences as it says. If an older version got stuck for you, force-quit it (Option + Command + Escape); the steps before it had already run.</li>
+<li><b>Usage forecast:</b> when the weekly limit was set to run out shortly before it resets, the two times under the track overlapped ("Wed 05:26" over "resets Wed 07:59"). They now always keep apart.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.6/ClawdIsland-1.0.6.zip" sparkle:edSignature="hbUFsR0Ci+tOe36HDFxO0wNCdsZrtG1Xslb7MKTaYVPttMNxGV+NICBg4lqsozUFzHdwiBCmSZSXGSDOXbpUCg==" length="4388229" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.5</title>
       <pubDate>Sat, 05 Dec 2026 13:08:55 +0000</pubDate>
       <sparkle:version>128</sparkle:version>
