@@ -3,6 +3,23 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.7</title>
+      <pubDate>Wed, 09 Dec 2026 23:06:45 +0000</pubDate>
+      <sparkle:version>135</sparkle:version>
+      <sparkle:shortVersionString>1.0.7</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.7: Requests you can't miss, and Done only when Claude is done</h2>
+<p>With several sessions running, a plan or permission no longer slips by while you work in another app, and the finished pop-out no longer flashes while Claude is still working.</p>
+<ul>
+<li><b>Requests stay open until answered:</b> a plan, question or permission now stays popped out until you answer it, here or in the session, or until you move the pointer over it and away. Before, it closed after 5 seconds and waited in the pill, easy to miss while you were looking elsewhere. If you liked the old way, pick a time under Settings › General › Requests stay open.</li>
+<li><b>No more "Done" flashes:</b> when a background agent finished, or a message you had queued in the Claude app went out right after a turn, the finished pop-out and its bell could flash for a split second while Claude carried on. Done now shows only when a turn has really ended.</li>
+<li><b>Agents no longer stay "running":</b> Claude Code's web-fetch agent sends no stop of its own, so a finished one could stay on the session card, keep "Agents running…" in the pill and keep the Mac awake. It now ends when it hands back its report.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.7/ClawdIsland-1.0.7.zip" sparkle:edSignature="Kj8PY7bxnV2kmwZnUQeCEdUCvWqmyTHwcjJIxn1prA8RniLClKCtZrkmCVIIL5yQxKsjjW7nR6Uaed4EX1yWAA==" length="4392245" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.6</title>
       <pubDate>Sat, 05 Dec 2026 15:17:24 +0000</pubDate>
       <sparkle:version>131</sparkle:version>
