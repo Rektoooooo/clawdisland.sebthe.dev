@@ -3,6 +3,23 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.8</title>
+      <pubDate>Fri, 11 Dec 2026 15:47:15 +0000</pubDate>
+      <sparkle:version>141</sparkle:version>
+      <sparkle:shortVersionString>1.0.8</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.8: The island stays on your monitor, and you pick which</h2>
+<p>With several monitors, the island now stays where you put it, and Settings shows your displays the way System Settings does.</p>
+<ul>
+<li><b>No more jumping between monitors:</b> with the MacBook lid closed (no camera cutout to sit around), the island followed whichever monitor you had last clicked on. Each time the app saved a setting, or a display woke, changed resolution or reconnected, it moved there. Built-in display now falls back to your main display, the one with the menu bar, and stays put.</li>
+<li><b>Pick the island's monitor:</b> Settings › Display › Screen now shows your displays side by side as you've arranged them, each with its own shape and wallpaper. Click one to put the island there. A small pill marks where it sits, and Built-in display and Main display are still in the menu above.</li>
+<li><b>Your monitor is remembered:</b> the choice follows the monitor itself, not its place in the list, so it survives sleep, restarts and replugging. When the monitor is unplugged, the island waits on your built-in or main display and goes back as soon as it returns.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.8/ClawdIsland-1.0.8.zip" sparkle:edSignature="hlFcZN20QIZUbGoTP7wmE8lRlQ8Fn0hTGN6iJY+JkKmEH0tfUu9qAhTYoHsADZo9yWlbf0ElucZ03zYflQocDQ==" length="4443435" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.7</title>
       <pubDate>Wed, 09 Dec 2026 23:06:45 +0000</pubDate>
       <sparkle:version>135</sparkle:version>
