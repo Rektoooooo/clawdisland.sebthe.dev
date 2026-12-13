@@ -3,6 +3,21 @@
   <channel>
     <title>Clawd Island</title>
     <item>
+      <title>1.0.9</title>
+      <pubDate>Sun, 13 Dec 2026 18:50:19 +0000</pubDate>
+      <sparkle:version>143</sparkle:version>
+      <sparkle:shortVersionString>1.0.9</sparkle:shortVersionString>
+      <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+      <description><![CDATA[<h2>Clawd Island 1.0.9: No more wide island from the iOS Simulator</h2>
+<p>If you build iPhone apps, the island no longer gets stuck wide while the iOS Simulator runs.</p>
+<ul>
+<li><b>The island keeps its normal width:</b> when an app in the iOS Simulator showed a Live Activity, the island took it for a timer from the Mac's Clock app and made room for one next to the camera. Once the Simulator closed, that room stayed, sometimes for hours, leaving a wide empty gap in the middle of the island. The island now listens only to your Mac's own Live Activities, so it narrows as soon as nothing on your Mac needs the room. If it's stuck wide on an older version, quit and reopen Clawd Island.</li>
+</ul>
+<p>Found a problem? Use <b>Report a Problem…</b> in the island's menu, or open an issue here.</p>
+]]></description>
+      <enclosure url="https://github.com/Rektoooooo/clawd-island-releases/releases/download/v1.0.9/ClawdIsland-1.0.9.zip" sparkle:edSignature="2D4oMl88NAKBdJ52Tx1LfNl5DJXqgbr32m+5TxILC0p5Wj9Nunk1wJqb/achp+9+CQOkfaVN9J+cmy0zk1r2Cg==" length="4443457" type="application/octet-stream"/>
+    </item>
+    <item>
       <title>1.0.8</title>
       <pubDate>Fri, 11 Dec 2026 15:47:15 +0000</pubDate>
       <sparkle:version>141</sparkle:version>
