@@ -2,7 +2,7 @@ import { Fact } from "../components/Fact";
 import { Container } from "../components/layout";
 import { Logo } from "../components/Logo";
 import { LEGAL, LEGAL_PAGES, legalHref } from "../lib/legal";
-import { AIRFLOW, BOW, PERSONAL_SITE } from "../lib/links";
+import { AIRFLOW, BOW, PERSONAL_SITE, X_PROFILE } from "../lib/links";
 import { BUY_URL, DOWNLOAD_URL, ISSUES_URL, PORTAL_URL } from "../lib/product";
 
 type Link = { label: string; href: string; external?: boolean };
@@ -25,6 +25,7 @@ const COLUMNS: { title: string; links: Link[] }[] = [
       { label: "Bow", href: BOW, external: true },
       { label: "Airflow", href: AIRFLOW, external: true },
       { label: "sebthe.dev", href: PERSONAL_SITE, external: true },
+      { label: "@Rektoooooo on X", href: X_PROFILE, external: true },
     ],
   },
 ];
